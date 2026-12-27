@@ -4,7 +4,104 @@
   "key": "",
   "bpm": null,
   "tuning": "",
-  "columns": 1,
+  "columns": 2,
   "notes": "",
-  "sections": []
+  "sections": [
+    {
+      "lines": [
+        "Veshe Jacchi ebong",
+        "bhije jachhi abar",
+        "Ek apurbo ashombhobe...",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki amar"
+      ]
+    },
+    {
+      "lines": [
+        "Tire esho sahoshini",
+        "othoba dube jao",
+        "E abeger mohoutshobe...",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki amar"
+      ]
+    },
+    {
+      "lines": [
+        "Tire esho sahoshini",
+        "othoba dube jao",
+        "E abeger mohoutshobe...",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki amar"
+      ]
+    },
+    {
+      "lines": [
+        "Majhe majhe dekhi toke...",
+        "Otite firi poloke",
+        "ar notun kono stoboke",
+        "Bondi hoy se onubhob...",
+        "E.. Andho hoye jetam jodi",
+        "Kolponar nijossho nodi..",
+        "Andhokar somudre mishe..",
+        "Janato fera ta ashombhob.."
+      ]
+    },
+    {
+      "lines": [
+        "Khoro amar fossil",
+        "anubhutir michil",
+        "Protikriyasil kono biplobe...",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki ama-ah ha ha haar"
+      ]
+    },
+    {
+      "lines": [
+        "Jodi e hridoy chute",
+        "sannidher bidyute..",
+        "Ekbar jodi hote",
+        "banchar sesh shombhabona",
+        "Haatchani dicche je",
+        "opo mrittur icche je",
+        "Tor nisthur drishtite",
+        "kokhono ki aashash pabona"
+      ]
+    },
+    {
+      "lines": [
+        "Jodi e hridoy chute",
+        "sannidher bidyute..",
+        "Ekbar jodi hote",
+        "banchar sesh shombhabona",
+        "Haatchani dicche je",
+        "opo mrittur icche je",
+        "Tor nisthur drishtite",
+        "kokhono ki aashash pabona"
+      ]
+    },
+    {
+      "lines": [
+        "Tui sesh spondon amar",
+        "mrittur somon amar",
+        "Mrittur karon amar",
+        "rohosher somadhan..",
+        "Khoto bikhoto shirate..",
+        "tui onto-pirate",
+        "Preme ar protyakkhane",
+        "Aajo tor anu...sandhan"
+      ]
+    }
+  ]
 }

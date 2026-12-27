@@ -4,7 +4,106 @@
   "key": "",
   "bpm": null,
   "tuning": "",
-  "columns": 1,
+  "columns": 2,
   "notes": "",
-  "sections": []
+  "sections": [
+    {
+      "label": "Verse 1",
+      "lines": [
+        "When I find the chance",
+        "to be someone I am",
+        "I'll be holding on",
+        "holding on to be that man",
+        "",
+        "Find the chance",
+        "to be the one for you",
+        "I'll be holding strong",
+        "holding on to being true"
+      ]
+    },
+    {
+      "label": "Pre-Chorus",
+      "lines": [
+        "Every little shred of life will fade",
+        "Time to make the memories to be made"
+      ]
+    },
+    {
+      "label": "Chorus",
+      "lines": [
+        "Love me now",
+        "Love me now",
+        "There's a need for you, I feel it",
+        "Take me there",
+        "Just to care",
+        "I won't lose you I swear",
+        "Anyhow",
+        "Anyhow",
+        "There's a need for you, I feel it",
+        "Hear my sound",
+        "Till I'm found",
+        "You're the one",
+        "I need around",
+        "Need around"
+      ]
+    },
+    {
+      "label": "Piano Part",
+      "lines": [
+        ""
+      ]
+    },
+    {
+      "label": "Verse 2",
+      "lines": [
+        "I'll be watching out",
+        "to make sure we are past",
+        "we can walk it down",
+        "hand in hand with all your trust",
+        "",
+        "Watching out",
+        "to make sure you and me",
+        "find it safe and sound",
+        "to be what we will be"
+      ]
+    },
+    {
+      "label": "Pre-Chorus",
+      "lines": [
+        "Every second passing rushes by",
+        "Faster when you're not just by my side",
+        "",
+        "So"
+      ]
+    },
+    {
+      "label": "Chorus",
+      "note": "[BACKING]: Need around x4",
+      "lines": [
+        "Love me now",
+        "Love me now",
+        "There's a need for you, I feel it",
+        "Take me there",
+        "Just to care",
+        "I won't lose you I swear",
+        "Anyhow",
+        "Anyhow",
+        "There's a need for you, I feel it",
+        "Hear my sound",
+        "Till I'm found",
+        "You're the one",
+        "I need around",
+        "Need around"
+      ]
+    },
+    {
+      "label": "Acapella Outro",
+      "lines": [
+        "When I find the chance",
+        "to be the one for you",
+        "I'll be holding strong",
+        "holding on to being true"
+      ]
+    }
+  ]
 }
