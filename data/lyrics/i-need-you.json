@@ -1,0 +1,169 @@
+{
+  "id": "i-need-you",
+  "title": "I need you",
+  "key": "",
+  "bpm": null,
+  "tuning": "",
+  "columns": 2,
+  "notes": "",
+  "sections": [
+    {
+      "label": "Verse 1",
+      "lines": [
+        "Open wounds",
+        "Talks about the edge unknown",
+        "take a breath, heal inside, feel better",
+        "there's the words I know"
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 6.08
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 2.18
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 3.91
+          }
+        ]
+      }
+    },
+    {
+      "label": "Verse 2",
+      "lines": [
+        "Feel alone",
+        "Maybe it's the greyed out lines",
+        "Beating heart, tired eyes, jagged nails",
+        "maybe there's no better times"
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 5.64
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 2.9
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 6.42
+          }
+        ]
+      }
+    },
+    {
+      "label": "Pre-Chorus",
+      "lines": [
+        "there's a step that I thought I'd taken",
+        "in my dreams but I'm wide awake",
+        "I'm so close (I swear) I'll make it across",
+        "but before I go"
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "Dm",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "Dm/C#",
+            "pos": 1.9
+          }
+        ],
+        "2": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 12.73
+          }
+        ],
+        "3": [
+          {
+            "text": "G (4c build)",
+            "pos": 4.24
+          }
+        ]
+      }
+    },
+    {
+      "label": "Chorus 1",
+      "lines": [
+        "I need you (to)",
+        "feel the pain across my eyes",
+        "You know why (I've)",
+        "never been about goodbyes",
+        "There's no time, no time to work this out",
+        "December comes and goes by",
+        "I need you"
+      ]
+    },
+    {
+      "label": "Verse 3",
+      "lines": [
+        "\"Crazy talk\"",
+        "You don't know the half of it",
+        "on the walls, by the door, in the books",
+        "You will find the rest of it"
+      ]
+    },
+    {
+      "label": "Pre-Chorus",
+      "lines": [
+        "there's a step that I thought I'd taken",
+        "in my dreams but I'm wide awake",
+        "I'm so close (I swear) I'll make it across",
+        "but before I go"
+      ]
+    },
+    {
+      "label": "Chorus 2",
+      "lines": [
+        "I need you (to)",
+        "feel the pain across my eyes",
+        "You know why (I've)",
+        "never been about goodbyes",
+        "There's no time, no time to work this out",
+        "December comes and goes by",
+        "",
+        "I can feel (this)",
+        "time I'll be another name",
+        "There's no one (that)",
+        "talks about me just the same",
+        "There's no time, no time to work this out",
+        "December comes and goes by",
+        "I need you"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "type": "act",
+      "name": "Act - 1",
+      "songs": [
+        { "id": "wake-for-the-unknown", "title": "Wake for the Unknown" },
+        { "id": "stay-a-little-longer", "title": "Stay a little longer" },
+        { "id": "gone", "title": "Gone" }
+      ]
+    },
+    {
+      "type": "act",
+      "name": "Act - 2",
+      "songs": [
+        { "id": "methodical", "title": "A Methodical Cure to Tired Hearts" },
+        { "id": "vanilla", "title": "Vanilla" }
+      ]
+    },
+    {
+      "type": "act",
+      "name": "Act - 3",
+      "songs": [
+        { "id": "steaks-and-hugs", "title": "Steaks and Hugs" },
+        { "id": "taking-on-waters", "title": "Taking on waters" },
+        { "id": "love-me-now", "title": "Love me now" },
+        { "id": "i-need-you", "title": "I need you" },
+        { "id": "my-way", "title": "My Way" },
+        { "id": "another-winter", "title": "Another Winter" },
+        { "id": "mishti-doi", "title": "Mishti Doi" },
+        { "id": "tell-me-where", "title": "Tell me where" },
+        { "id": "joyoshree", "title": "Joyoshree" }
+      ]
+    },
+    {
+      "type": "break",
+      "label": "Break"
+    },
+    {
+      "type": "act",
+      "name": "Act - 4",
+      "songs": [
+        { "id": "kopal", "title": "Kopal" },
+        { "id": "here-i-go", "title": "Here I go" },
+        { "id": "grass", "title": "Grass" },
+        { "id": "reapers", "title": "Reapers" },
+        { "id": "khnoro", "title": "Khnoro Amar Fossil" },
+        { "id": "bhoot", "title": "Bhoot" },
+        { "id": "chehara", "title": "Chehara" }
+      ]
+    },
+    {
+      "type": "act",
+      "name": "Encore / Closer",
+      "songs": [
+        { "id": "move-away", "title": "Move Away" }
+      ]
+    }
+  ]
+}

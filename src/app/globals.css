@@ -1,0 +1,952 @@
+:root {
+  --bg: #dee1e6;
+  --paper: #f7f8fa;
+  --ink: #101214;
+  --muted: #474b52;
+  --subtle: #6c717a;
+  --border: #b7bcc4;
+  --rule-heavy: #101214;
+  --tint: #eceef2;
+  --hover: #e2e5ea;
+  --lyric-size: 1.12rem;
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.12);
+}
+
+body.stage-dark {
+  --bg: #0c0d0f;
+  --paper: #15171a;
+  --ink: #eaedf0;
+  --muted: #9fa5ae;
+  --subtle: #767c85;
+  --border: #34383f;
+  --rule-heavy: #eaedf0;
+  --tint: #1d2024;
+  --hover: #25292f;
+  --shadow: 0 4px 22px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Times New Roman", Times, Georgia, "Liberation Serif", serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.48;
+  padding: 0 12px 64px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Screen-only sticky toolbar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  max-width: 210mm;
+  margin: 0 auto 22px;
+  padding: 9px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule-heavy);
+  border-top: none;
+  border-radius: 0;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-brand .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--ink);
+  display: inline-block;
+}
+
+.toolbar-page-count {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+  margin-left: 2px;
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-heavy);
+  background: var(--tint);
+  margin-right: 4px;
+}
+
+.mode-switch-btn {
+  appearance: none;
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.mode-switch-btn + .mode-switch-btn {
+  border-left: 1px solid var(--rule-heavy);
+}
+
+.mode-switch-btn:hover:not(.active) {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.mode-switch-btn.active {
+  background: var(--rule-heavy);
+  color: var(--paper);
+}
+
+.btn {
+  appearance: none;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: var(--tint);
+  color: var(--ink);
+  padding: 5px 10px;
+  border-radius: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn:hover {
+  border-color: var(--rule-heavy);
+  background: var(--hover);
+}
+
+.btn-primary {
+  background: var(--rule-heavy);
+  border-color: var(--rule-heavy);
+  color: var(--paper);
+}
+
+.btn-primary:hover {
+  opacity: 0.86;
+  background: var(--rule-heavy);
+}
+
+/* Scrollable viewport wrapper keeps exact A4 ratio on narrow screens */
+.pages-viewport {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+/* Exact A4 Broadsheet Paper Sheet */
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 28px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 14mm 16mm;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-footer {
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  flex-shrink: 0;
+}
+
+/* Offscreen measurement container for exact A4 overflow calculation */
+.a4-measure-host {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Newspaper Masthead (Set List Header) */
+.masthead {
+  text-align: center;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+
+.band-name {
+  margin: 0 0 10px;
+  font-size: 2.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.04;
+}
+
+.dateline-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-top: 1px solid var(--rule-heavy);
+  border-bottom: 4px double var(--rule-heavy);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dateline-left {
+  text-align: left;
+  color: var(--muted);
+}
+
+.dateline-center {
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.dateline-venue {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.dateline-right {
+  text-align: right;
+  color: var(--muted);
+}
+
+.cont-heading {
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--rule-heavy);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.cont-heading-note {
+  font-size: 0.9rem;
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.gig-notes {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--rule-heavy);
+  background: var(--tint);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* Set List Acts (Editorial Index Blocks) */
+.setlist-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.act-block {
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.act-header {
+  background: var(--tint);
+  padding: 5px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 2px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--border);
+}
+
+.act-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.act-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.act-count {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.song-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.song-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.song-list li:last-child {
+  border-bottom: 1px solid var(--rule-heavy);
+}
+
+.song-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.12s ease;
+}
+
+.song-row:hover {
+  background: var(--hover);
+}
+
+.song-num {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.song-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.song-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.song-tags {
+  font-size: 0.82rem;
+  color: var(--subtle);
+  font-style: italic;
+}
+
+.song-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.song-page-num {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  min-width: 30px;
+  text-align: right;
+}
+
+.song-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.song-status.ready {
+  border-color: var(--rule-heavy);
+  background: var(--rule-heavy);
+  color: var(--paper);
+}
+
+.break-banner {
+  background: var(--tint);
+  color: var(--ink);
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 0;
+  border-top: 3px double var(--rule-heavy);
+  border-bottom: 3px double var(--rule-heavy);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.break-banner .page-break-btn {
+  position: absolute;
+  right: 10px;
+}
+
+/* Screen-only Page Break Control */
+.page-break-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.48;
+  transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.page-break-btn:hover,
+.act-header:hover .page-break-btn,
+.break-banner:hover .page-break-btn,
+.stanza:hover .page-break-btn {
+  opacity: 1;
+}
+
+.page-break-btn:hover {
+  border-color: var(--rule-heavy);
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.page-break-btn.active {
+  opacity: 1;
+  border-color: var(--rule-heavy);
+  background: var(--rule-heavy);
+  color: var(--paper);
+}
+
+.page-break-btn:disabled {
+  opacity: 0.35;
+  cursor: wait;
+}
+
+/* Lyric Sheets */
+.sheet-folio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 7px;
+  margin-bottom: 14px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.lyric-header {
+  border-bottom: 4px double var(--rule-heavy);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+
+.lyric-title {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.lyric-meta {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 2px 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.back-link {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  white-space: nowrap;
+}
+
+.back-link:hover {
+  color: var(--ink);
+  border-color: var(--rule-heavy);
+  background: var(--hover);
+}
+
+.lyric-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: var(--lyric-size);
+  line-height: 1.34;
+}
+
+.lyric-body.two-col {
+  column-count: 2;
+  column-gap: 36px;
+  column-rule: 1px solid var(--border);
+  column-fill: auto;
+}
+
+.stanza {
+  margin-bottom: 1.05em;
+  break-inside: avoid;
+}
+
+.stanza-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.stanza-header.no-label {
+  justify-content: flex-end;
+  margin-bottom: 2px;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border-bottom: 1.5px solid var(--rule-heavy);
+  border-radius: 0;
+  padding: 0 0 2px;
+}
+
+.lyric-lines-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.lyric-line-row {
+  position: relative;
+}
+
+.lyric-line-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.3;
+  min-height: 1.28em;
+}
+
+.lyric-body.chords-mode .lyric-line-row {
+  padding-right: 0;
+}
+
+.lyric-body.chords-mode .lyric-line-row:hover {
+  background: var(--tint);
+}
+
+.lyric-body.chords-mode .lyric-line-blank {
+  border-bottom: 1px dashed var(--border);
+  min-height: 1.1em;
+}
+
+/* Chord lane directly above each lyric or blank line */
+.chord-lane {
+  position: relative;
+  height: 1.22em;
+  margin-top: 0.22em;
+  user-select: none;
+}
+
+.lyric-line-row:first-child .chord-lane {
+  margin-top: 0;
+}
+
+/* Hover controls on lyric / blank line in Chords mode */
+.line-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  z-index: 4;
+}
+
+.lyric-line-row:hover .line-controls,
+.lyric-line-row:focus-within .line-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.line-ctrl-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.line-ctrl-btn:hover {
+  border-color: var(--rule-heavy);
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.line-ctrl-add {
+  border-color: var(--rule-heavy);
+  color: var(--ink);
+  font-size: 0.78rem;
+  padding: 1px 6px;
+}
+
+.line-ctrl-remove:hover {
+  background: var(--rule-heavy);
+  color: var(--paper);
+}
+
+/* Draggable, inline-editable chord box */
+.chord-box {
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0 5px;
+  cursor: grab;
+  user-select: none;
+  z-index: 2;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.chord-box.editing {
+  cursor: text;
+  padding: 0 3px;
+}
+
+.chord-box:hover,
+.chord-box:focus-within {
+  border-color: var(--rule-heavy);
+  z-index: 5;
+}
+
+.chord-box.dragging {
+  cursor: grabbing;
+  border-color: var(--rule-heavy);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+}
+
+.chord-label {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 0.84em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chord-input {
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 0.84em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  padding: 0;
+  line-height: 1.1;
+  text-align: center;
+  min-width: 2.2ch;
+}
+
+.lyric-lines {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.stage-note {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--rule-heavy);
+  background: var(--tint);
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+.section-note {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.placeholder {
+  padding: 30px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.96rem;
+  font-style: italic;
+}
+
+.placeholder code {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 0;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+}
+
+/* Print Styles — Exact A4 portrait sheets */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  :root,
+  body.stage-dark {
+    --bg: #ffffff;
+    --paper: #ffffff;
+    --ink: #000000;
+    --muted: #333333;
+    --subtle: #555555;
+    --border: #999999;
+    --rule-heavy: #000000;
+    --tint: #f2f2f2;
+    --hover: #ffffff;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .pages-viewport {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .toolbar,
+  .back-link,
+  .song-status,
+  .page-break-btn,
+  .line-controls,
+  .a4-measure-host {
+    display: none !important;
+  }
+
+  .lyric-body {
+    line-height: 1.22 !important;
+  }
+
+  .lyric-line-text {
+    line-height: 1.2 !important;
+    min-height: 1.15em !important;
+  }
+
+  .stanza {
+    margin-bottom: 0.9em !important;
+  }
+
+  .stanza-header {
+    margin-bottom: 3px !important;
+  }
+
+  .lyric-body.chords-mode .lyric-line-row:hover {
+    background: transparent !important;
+  }
+
+  .lyric-body.chords-mode .lyric-line-blank {
+    border-bottom: none !important;
+  }
+
+  .chord-lane {
+    height: 0.98em !important;
+    margin-top: 0.2em !important;
+  }
+
+  .lyric-line-row:first-child .chord-lane {
+    margin-top: 0 !important;
+  }
+
+  .chord-lane.is-empty {
+    height: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  .lyric-line-row.is-blank .chord-lane.is-empty {
+    height: 0.45em !important;
+  }
+
+  .chord-box {
+    bottom: -1px !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .chord-input {
+    text-align: left !important;
+    padding: 0 !important;
+  }
+
+  .sheet {
+    width: 210mm !important;
+    height: 296.5mm !important;
+    margin: 0 !important;
+    padding: 14mm 16mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden !important;
+  }
+
+  .sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .act-block,
+  .break-banner,
+  .stanza {
+    break-inside: avoid;
+  }
+}
