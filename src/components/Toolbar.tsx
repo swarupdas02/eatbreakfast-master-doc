@@ -41,64 +41,72 @@ export default function Toolbar({
 
   return (
     <nav className="toolbar" aria-label="Document controls">
-      <div className="toolbar-brand">
-        <span className="dot" />
-        <span>{label}</span>
+      <div className="toolbar-top">
+        <div className="toolbar-brand">
+          <span className="dot" />
+          <span>{label}</span>
+        </div>
         <span className="toolbar-page-count">
           {pageCount} {pageCount === 1 ? 'A4 Page' : 'A4 Pages'}
         </span>
       </div>
 
       <div className="toolbar-actions">
-        <div className="mode-switch" role="group" aria-label="Document mode">
+        <div className="toolbar-group">
+          <div className="mode-switch" role="group" aria-label="Document mode">
+            <button
+              type="button"
+              className={`mode-switch-btn${mode === 'lyrics' ? ' active' : ''}`}
+              aria-pressed={mode === 'lyrics'}
+              onClick={() => onModeChange('lyrics')}
+            >
+              Lyrics
+            </button>
+            <button
+              type="button"
+              className={`mode-switch-btn${mode === 'chords' ? ' active' : ''}`}
+              aria-pressed={mode === 'chords'}
+              onClick={() => onModeChange('chords')}
+            >
+              Chords
+            </button>
+          </div>
+        </div>
+
+        <div className="toolbar-group">
           <button
+            className={`btn btn-save${hasUnsavedChanges ? ' dirty' : ''}`}
             type="button"
-            className={`mode-switch-btn${mode === 'lyrics' ? ' active' : ''}`}
-            aria-pressed={mode === 'lyrics'}
-            onClick={() => onModeChange('lyrics')}
+            disabled={!hasUnsavedChanges || isSaving || isSubmitting}
+            onClick={onSave}
+            title="Save changes locally as a draft"
           >
-            Lyrics
+            {isSaving ? 'Saving…' : 'Save'}
           </button>
+
           <button
+            className={`btn btn-submit${hasPendingSubmit ? ' pending' : ''}`}
             type="button"
-            className={`mode-switch-btn${mode === 'chords' ? ' active' : ''}`}
-            aria-pressed={mode === 'chords'}
-            onClick={() => onModeChange('chords')}
+            disabled={!hasPendingSubmit || isSubmitting}
+            onClick={onSubmit}
+            title="Submit changes to save permanently"
           >
-            Chords
+            {isSubmitting ? 'Submitting…' : 'Submit'}
           </button>
         </div>
 
-        <button
-          className={`btn btn-save${hasUnsavedChanges ? ' dirty' : ''}`}
-          type="button"
-          disabled={!hasUnsavedChanges || isSaving || isSubmitting}
-          onClick={onSave}
-          title="Save changes locally as a draft"
-        >
-          {isSaving ? 'Saving…' : 'Save'}
-        </button>
-
-        <button
-          className={`btn btn-submit${hasPendingSubmit ? ' pending' : ''}`}
-          type="button"
-          disabled={!hasPendingSubmit || isSubmitting}
-          onClick={onSubmit}
-          title="Submit changes to save permanently"
-        >
-          {isSubmitting ? 'Submitting…' : 'Submit'}
-        </button>
-
-        <a className="btn" href="#set-list">
-          Set List
-        </a>
-        <button
-          className="btn btn-primary"
-          type="button"
-          onClick={() => window.print()}
-        >
-          Print / PDF
-        </button>
+        <div className="toolbar-group">
+          <a className="btn" href="#set-list">
+            Set List
+          </a>
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => window.print()}
+          >
+            Print / PDF
+          </button>
+        </div>
       </div>
 
       {statusMessage || draftRestored ? (

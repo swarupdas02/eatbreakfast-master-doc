@@ -1,123 +1,39 @@
-import type {
-  GigInfo,
-  ResolvedSong,
-  SetlistActItem,
-  SetlistBreakItem,
-} from '@/lib/gig-data';
-
-export interface IndexedSetlistItem {
-  itemIndex: number;
-  item: SetlistActItem | SetlistBreakItem;
-}
+import type { GigInfo, ResolvedSong, SetlistItem } from '@/lib/gig-data';
 
 interface SetListSheetProps {
   gig: GigInfo;
-  items: IndexedSetlistItem[];
-  totalSongs: number;
-  actCount: number;
-  breakCount: number;
-  readyCount: number;
+  items: SetlistItem[];
   songsById: Record<string, ResolvedSong>;
-  pageIndex: number;
-  totalSetlistPages: number;
-  globalPageNum: number;
   totalPages: number;
   pageNumberBySongId: Record<string, number>;
-  busyKey: string | null;
-  onTogglePageBreak: (itemIndex: number, nextValue: boolean) => void;
 }
 
 export default function SetListSheet({
   gig,
   items,
-  totalSongs,
-  actCount,
-  breakCount,
-  readyCount,
   songsById,
-  pageIndex,
-  totalSetlistPages,
-  globalPageNum,
   totalPages,
   pageNumberBySongId,
-  busyKey,
-  onTogglePageBreak,
 }: SetListSheetProps) {
   const band = gig.band || 'EATBREAKFAST';
-  const title = gig.title || 'Gig Master Document';
-  const subtitle = gig.subtitle ? `${title} — ${gig.subtitle}` : title;
-  const isFirst = pageIndex === 0;
-
-  const statsParts = [
-    `${actCount} ${actCount === 1 ? 'Section' : 'Sections'}`,
-    `${totalSongs} ${totalSongs === 1 ? 'Song' : 'Songs'}`,
-    breakCount ? `${breakCount} ${breakCount === 1 ? 'Break' : 'Breaks'}` : '',
-    `${readyCount}/${totalSongs} Ready`,
-  ].filter(Boolean);
 
   return (
-    <section className="sheet" id={isFirst ? 'set-list' : undefined}>
+    <section className="sheet" id="set-list">
       <div className="sheet-body">
-        {isFirst ? (
-          <>
-            <header className="masthead">
-              <h1 className="band-name">{band}</h1>
-              <div className="dateline-bar">
-                <div className="dateline-left">{subtitle}</div>
-                <div className="dateline-center">
-                  {gig.date || 'Special Edition'}
-                  {gig.venue ? (
-                    <span className="dateline-venue">· {gig.venue}</span>
-                  ) : null}
-                </div>
-                <div className="dateline-right">{statsParts.join(' · ')}</div>
-              </div>
-            </header>
-            {gig.notes ? <div className="gig-notes">{gig.notes}</div> : null}
-          </>
-        ) : (
-          <>
-            <div className="sheet-folio">
-              <span>
-                {band} &middot; Set List (Cont&apos;d &middot; {pageIndex + 1}/
-                {totalSetlistPages})
-              </span>
-              <a className="back-link" href="#set-list">
-                &uarr; Top
-              </a>
-            </div>
-            <h2 className="cont-heading">
-              Set List
-              <span className="cont-heading-note">(Continued)</span>
-            </h2>
-          </>
-        )}
+        <header className="masthead">
+          <h1 className="band-name">{band}</h1>
+        </header>
 
         <div className="setlist-grid">
-          {items.map(({ itemIndex, item }) => {
-            const isManualBreak = Boolean(item.pageBreakBefore);
-            const isBusy = busyKey === `setlist:${itemIndex}`;
-            const canToggle = itemIndex > 0;
+          {items.map((item, itemIndex) => {
+            if (item.type === 'page-break') {
+              return null;
+            }
 
             if (item.type === 'break') {
               return (
                 <div className="break-banner" key={`break-${itemIndex}`}>
                   <span>— {item.label || 'Break'} —</span>
-                  {canToggle ? (
-                    <button
-                      type="button"
-                      className={`page-break-btn${isManualBreak ? ' active' : ''}`}
-                      disabled={isBusy}
-                      title={
-                        isManualBreak
-                          ? 'Pull back onto previous page'
-                          : 'Send to next page'
-                      }
-                      onClick={() => onTogglePageBreak(itemIndex, !isManualBreak)}
-                    >
-                      {isManualBreak ? '↑ Pull Back' : '↳ Next Page'}
-                    </button>
-                  ) : null}
                 </div>
               );
             }
@@ -131,26 +47,7 @@ export default function SetListSheet({
                 <div className="act-block" key={`act-${itemIndex}-${item.name}`}>
                   <div className="act-header">
                     <h2 className="act-title">{item.name || 'Act'}</h2>
-                    <div className="act-header-right">
-                      <span className="act-count">{countLabel}</span>
-                      {canToggle ? (
-                        <button
-                          type="button"
-                          className={`page-break-btn${isManualBreak ? ' active' : ''}`}
-                          disabled={isBusy}
-                          title={
-                            isManualBreak
-                              ? 'Pull back onto previous page'
-                              : 'Send to next page'
-                          }
-                          onClick={() =>
-                            onTogglePageBreak(itemIndex, !isManualBreak)
-                          }
-                        >
-                          {isManualBreak ? '↑ Pull Back' : '↳ Next Page'}
-                        </button>
-                      ) : null}
-                    </div>
+                    <span className="act-count">{countLabel}</span>
                   </div>
                   <ol className="song-list">
                     {actSongs.map((songRef) => {
@@ -210,9 +107,7 @@ export default function SetListSheet({
           {band}
           {gig.date ? ` · ${gig.date}` : ''}
         </span>
-        <span>
-          Page {globalPageNum} of {totalPages}
-        </span>
+        <span>Page 1 of {totalPages}</span>
       </footer>
     </section>
   );

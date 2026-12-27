@@ -638,9 +638,7 @@ export default function LyricSheet({
               );
             })
           ) : (
-            <div className="placeholder">
-              Lyrics pending — edit <code>data/lyrics/{song.id}.json</code>
-            </div>
+            <div className="placeholder">Lyrics pending</div>
           )}
         </div>
       </div>

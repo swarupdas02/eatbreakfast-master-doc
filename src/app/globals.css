@@ -50,17 +50,25 @@ body {
   z-index: 100;
   max-width: 210mm;
   margin: 0 auto 22px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   background: var(--paper);
   border: 1px solid var(--rule-heavy);
   border-top: none;
   border-radius: 0;
   box-shadow: var(--shadow);
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.toolbar-top {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
 }
 
 .toolbar-brand {
@@ -85,26 +93,30 @@ body {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--muted);
-  border-left: 1px solid var(--border);
-  padding-left: 10px;
-  margin-left: 2px;
   font-weight: 400;
   font-style: italic;
   text-transform: none;
 }
 
 .toolbar-actions {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .mode-switch {
   display: inline-flex;
   border: 1px solid var(--rule-heavy);
   background: var(--tint);
-  margin-right: 4px;
 }
 
 .mode-switch-btn {
@@ -368,53 +380,19 @@ body {
 /* Newspaper Masthead (Set List Header) */
 .masthead {
   text-align: center;
-  margin-bottom: 18px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 4px double var(--rule-heavy);
   flex-shrink: 0;
 }
 
 .band-name {
-  margin: 0 0 10px;
-  font-size: 2.85rem;
+  margin: 0;
+  font-size: 2.6rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.04;
-}
-
-.dateline-bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 4px;
-  border-top: 1px solid var(--rule-heavy);
-  border-bottom: 4px double var(--rule-heavy);
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.dateline-left {
-  text-align: left;
-  color: var(--muted);
-}
-
-.dateline-center {
-  text-align: center;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.dateline-venue {
-  font-weight: 400;
-  color: var(--muted);
-  margin-left: 6px;
-}
-
-.dateline-right {
-  text-align: right;
-  color: var(--muted);
 }
 
 .cont-heading {
@@ -453,7 +431,7 @@ body {
 .setlist-grid {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
 .act-block {
@@ -464,7 +442,7 @@ body {
 
 .act-header {
   background: var(--tint);
-  padding: 5px 12px;
+  padding: 4.5px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -473,22 +451,16 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.act-header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .act-title {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .act-count {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--muted);
   font-style: italic;
   letter-spacing: 0.04em;
@@ -511,10 +483,10 @@ body {
 
 .song-row {
   display: grid;
-  grid-template-columns: 36px 1fr auto;
+  grid-template-columns: 34px 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px;
+  padding: 4.5px 10px;
   text-decoration: none;
   color: inherit;
   transition: background 0.12s ease;
@@ -525,7 +497,7 @@ body {
 }
 
 .song-num {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.04em;
@@ -539,7 +511,8 @@ body {
 }
 
 .song-name {
-  font-size: 1.02rem;
+  font-size: 1rem;
+  line-height: 1.25;
   font-weight: 700;
 }
 
@@ -588,23 +561,17 @@ body {
   background: var(--tint);
   color: var(--ink);
   text-align: center;
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: 0;
   border-top: 3px double var(--rule-heavy);
   border-bottom: 3px double var(--rule-heavy);
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-}
-
-.break-banner .page-break-btn {
-  position: absolute;
-  right: 10px;
 }
 
 /* Screen-only Page Break Control */
