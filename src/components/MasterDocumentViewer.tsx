@@ -575,8 +575,6 @@ export default function MasterDocumentViewer({
 }: MasterDocumentViewerProps) {
   const [doc, setDoc] = useState<MasterDocument>(initialDoc);
   const [mode, setMode] = useState<DocumentMode>('lyrics');
-  const [lyricRem, setLyricRem] = useState(1.12);
-  const [isDark, setIsDark] = useState(false);
 
   const [dirtySetlist, setDirtySetlist] = useState(false);
   const [dirtySongIds, setDirtySongIds] = useState<string[]>([]);
@@ -664,7 +662,7 @@ export default function MasterDocumentViewer({
     const host = measureHostRef.current;
     if (!host) return;
     setPagination(measurePagination(host, doc, mode));
-  }, [doc, lyricRem, mode]);
+  }, [doc, mode]);
 
   function markEdited(nextDirtySetlist: boolean, nextSongId?: string) {
     setDirtySetlist((prev) => prev || nextDirtySetlist);
@@ -674,17 +672,6 @@ export default function MasterDocumentViewer({
     setHasUnsavedChanges(true);
     setHasPendingSubmit(true);
     showStatus('Unsaved changes', 'neutral');
-  }
-
-  function handleAdjustFont(delta: number) {
-    const next = Math.max(0.8, Math.min(1.8, +(lyricRem + delta).toFixed(2)));
-    setLyricRem(next);
-    document.documentElement.style.setProperty('--lyric-size', `${next}rem`);
-  }
-
-  function handleToggleTheme() {
-    const dark = document.body.classList.toggle('stage-dark');
-    setIsDark(dark);
   }
 
   function handleToggleSetlistPageBreak(itemIndex: number, nextValue: boolean) {
@@ -961,7 +948,6 @@ export default function MasterDocumentViewer({
         date={doc.gig.date}
         pageCount={totalPages}
         mode={mode}
-        isDark={isDark}
         hasUnsavedChanges={hasUnsavedChanges}
         hasPendingSubmit={hasPendingSubmit}
         isSaving={isSaving}
@@ -973,8 +959,6 @@ export default function MasterDocumentViewer({
         onSave={handleSave}
         onSubmit={() => handleSubmit()}
         onDiscardDraft={handleDiscardDraft}
-        onAdjustFont={handleAdjustFont}
-        onToggleTheme={handleToggleTheme}
       />
 
       <div className="pages-viewport">

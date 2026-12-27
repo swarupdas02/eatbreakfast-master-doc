@@ -7,7 +7,6 @@ interface ToolbarProps {
   date?: string;
   pageCount: number;
   mode: DocumentMode;
-  isDark: boolean;
   hasUnsavedChanges: boolean;
   hasPendingSubmit: boolean;
   isSaving: boolean;
@@ -19,8 +18,6 @@ interface ToolbarProps {
   onSave: () => void;
   onSubmit: () => void;
   onDiscardDraft: () => void;
-  onAdjustFont: (delta: number) => void;
-  onToggleTheme: () => void;
 }
 
 export default function Toolbar({
@@ -28,7 +25,6 @@ export default function Toolbar({
   date,
   pageCount,
   mode,
-  isDark,
   hasUnsavedChanges,
   hasPendingSubmit,
   isSaving,
@@ -40,8 +36,6 @@ export default function Toolbar({
   onSave,
   onSubmit,
   onDiscardDraft,
-  onAdjustFont,
-  onToggleTheme,
 }: ToolbarProps) {
   const label = date ? `${band} // ${date.toUpperCase()}` : band;
 
@@ -98,25 +92,6 @@ export default function Toolbar({
         <a className="btn" href="#set-list">
           Set List
         </a>
-        <button
-          className="btn"
-          type="button"
-          onClick={() => onAdjustFont(-0.08)}
-          title="Decrease lyric font size"
-        >
-          A-
-        </button>
-        <button
-          className="btn"
-          type="button"
-          onClick={() => onAdjustFont(0.08)}
-          title="Increase lyric font size"
-        >
-          A+
-        </button>
-        <button className="btn" type="button" onClick={onToggleTheme}>
-          {isDark ? 'Light' : 'Dark'}
-        </button>
         <button
           className="btn btn-primary"
           type="button"
