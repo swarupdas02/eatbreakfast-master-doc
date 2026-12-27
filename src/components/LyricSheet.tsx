@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type {
+  BandMember,
   ChordItem,
   DocumentMode,
   LyricSection,
   ResolvedSong,
+  StickyNoteItem,
 } from '@/lib/gig-data';
+import PageNotesLayer from './PageNotesLayer';
 
 export interface IndexedLyricSection {
   sectionIndex: number;
@@ -23,18 +26,25 @@ interface LyricSheetProps {
   globalPageNum: number;
   totalPages: number;
   mode: DocumentMode;
-  busyKey: string | null;
-  onTogglePageBreak: (
-    songId: string,
-    sectionIndex: number,
-    nextValue: boolean
-  ) => void;
+  member: BandMember | null;
+  pageNotes: StickyNoteItem[];
+  autoFocusNoteId: string | null;
+  onFocusHandled: () => void;
   onUpdateSection: (
     songId: string,
     sectionIndex: number,
     lines: string[],
     chords: Record<string, ChordItem[]>
   ) => void;
+  onUpdateSongMeta: (songId: string, patch: { key?: string; bpm?: string }) => void;
+  onAddNote: (memberId: string, songId: string, pageIndex: number) => void;
+  onUpdateNote: (
+    memberId: string,
+    songId: string,
+    noteId: string,
+    patch: Partial<Pick<StickyNoteItem, 'x' | 'y' | 'text'>>
+  ) => void;
+  onDeleteNote: (memberId: string, songId: string, noteId: string) => void;
 }
 
 interface ChordBoxProps {
@@ -217,6 +227,110 @@ function ChordBox({
   );
 }
 
+interface SongSpecsEditorProps {
+  songKey: string;
+  bpm: string;
+  editable: boolean;
+  onCommit: (patch: { key?: string; bpm?: string }) => void;
+}
+
+function SongSpecsEditor({
+  songKey,
+  bpm,
+  editable,
+  onCommit,
+}: SongSpecsEditorProps) {
+  const [keyDraft, setKeyDraft] = useState(songKey);
+  const [bpmDraft, setBpmDraft] = useState(bpm);
+
+  useEffect(() => {
+    setKeyDraft(songKey);
+  }, [songKey]);
+
+  useEffect(() => {
+    setBpmDraft(bpm);
+  }, [bpm]);
+
+  if (!editable) {
+    if (!songKey && !bpm) return null;
+    return (
+      <div className="song-specs">
+        {songKey ? (
+          <div className="song-spec-row">
+            <span className="song-spec-label">Key</span>
+            <span className="song-spec-value">{songKey}</span>
+          </div>
+        ) : null}
+        {bpm ? (
+          <div className="song-spec-row">
+            <span className="song-spec-label">BPM</span>
+            <span className="song-spec-value">{bpm}</span>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  function commitKey() {
+    const trimmed = keyDraft.trim();
+    if (trimmed !== songKey) {
+      onCommit({ key: trimmed });
+    }
+  }
+
+  function commitBpm() {
+    const trimmed = bpmDraft.trim();
+    if (trimmed !== bpm) {
+      onCommit({ bpm: trimmed });
+    }
+  }
+
+  return (
+    <div className="song-specs">
+      <div className={`song-spec-row${keyDraft.trim() ? '' : ' is-empty'}`}>
+        <label className="song-spec-label">
+          Key
+          <input
+            type="text"
+            className="song-spec-input"
+            value={keyDraft}
+            placeholder="—"
+            aria-label="Song key"
+            onChange={(e) => setKeyDraft(e.target.value)}
+            onBlur={commitKey}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === 'Escape') {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
+          />
+        </label>
+      </div>
+      <div className={`song-spec-row${bpmDraft.trim() ? '' : ' is-empty'}`}>
+        <label className="song-spec-label">
+          BPM
+          <input
+            type="text"
+            className="song-spec-input"
+            value={bpmDraft}
+            placeholder="—"
+            aria-label="Song BPM"
+            onChange={(e) => setBpmDraft(e.target.value)}
+            onBlur={commitBpm}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === 'Escape') {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+
 function shiftChordsForInsert(
   chords: Record<string, ChordItem[]> | undefined,
   insertAt: number
@@ -266,24 +380,28 @@ export default function LyricSheet({
   globalPageNum,
   totalPages,
   mode,
-  busyKey,
-  onTogglePageBreak,
+  member,
+  pageNotes,
+  autoFocusNoteId,
+  onFocusHandled,
   onUpdateSection,
+  onUpdateSongMeta,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
 }: LyricSheetProps) {
   const [autoFocusKey, setAutoFocusKey] = useState<string | null>(null);
   const isFirst = songPageIndex === 0;
   const isChordsMode = mode === 'chords';
-
-  const metaPills = [
-    song.key ? `Key: ${song.key}` : '',
-    song.bpm ? `${song.bpm} BPM` : '',
-    song.tuning ? `Tuning: ${song.tuning}` : '',
-  ].filter(Boolean);
+  const isMaster = !member;
+  const canEditChords = isChordsMode && isMaster;
+  const showNotes = Boolean(member && isChordsMode);
 
   const bodyClass = [
     'lyric-body',
     song.columns === 2 ? 'two-col' : '',
     isChordsMode ? 'chords-mode' : '',
+    isChordsMode && !isMaster ? 'chords-readonly' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -399,7 +517,7 @@ export default function LyricSheet({
     section: LyricSection,
     lineIndex: number
   ) {
-    if (!isChordsMode) return;
+    if (!canEditChords) return;
     if ((e.target as HTMLElement).closest('.chord-box')) return;
 
     const laneEl = e.currentTarget;
@@ -420,6 +538,7 @@ export default function LyricSheet({
           <span>
             {band} &middot; {song.actName} &middot; Song {song.num}
             {isChordsMode ? <> &middot; Chords</> : null}
+            {member ? <> &middot; {member.name}</> : null}
             {!isFirst ? (
               <>
                 {' '}
@@ -432,24 +551,40 @@ export default function LyricSheet({
               </>
             ) : null}
           </span>
-          <a className="back-link" href="#set-list">
-            &uarr; Set List
-          </a>
+          <div className="folio-actions">
+            {showNotes && member ? (
+              <button
+                type="button"
+                className="add-note-btn"
+                onClick={() => onAddNote(member.id, song.id, songPageIndex)}
+                title={`Add a draggable note for ${member.name} on this page`}
+              >
+                + Note
+              </button>
+            ) : null}
+            <a className="back-link" href="#set-list">
+              &uarr; Set List
+            </a>
+          </div>
         </div>
 
         {isFirst ? (
           <>
             <header className="lyric-header">
-              <h2 className="lyric-title">{song.title}</h2>
-              {metaPills.length ? (
-                <div className="lyric-meta">
-                  {metaPills.map((pill) => (
-                    <span className="meta-pill" key={pill}>
-                      {pill}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
+              <div className="lyric-header-main">
+                <h2 className="lyric-title">{song.title}</h2>
+                {song.tuning ? (
+                  <div className="lyric-meta">
+                    <span className="meta-pill">Tuning: {song.tuning}</span>
+                  </div>
+                ) : null}
+              </div>
+              <SongSpecsEditor
+                songKey={song.key}
+                bpm={song.bpm}
+                editable={isMaster}
+                onCommit={(patch) => onUpdateSongMeta(song.id, patch)}
+              />
             </header>
             {song.notes ? <div className="stage-note">{song.notes}</div> : null}
           </>
@@ -464,38 +599,14 @@ export default function LyricSheet({
           {song.ready ? (
             sections.map(({ sectionIndex, section }) => {
               const lines = Array.isArray(section.lines) ? section.lines : [];
-              const isManualBreak = Boolean(section.pageBreakBefore);
-              const isBusy = busyKey === `lyric:${song.id}:${sectionIndex}`;
-              const canToggle = sectionIndex > 0;
 
               return (
                 <div className="stanza" key={`${song.id}-sec-${sectionIndex}`}>
-                  <div
-                    className={`stanza-header${section.label ? '' : ' no-label'}`}
-                  >
-                    {section.label ? (
+                  {section.label ? (
+                    <div className="stanza-header">
                       <div className="section-label">{section.label}</div>
-                    ) : null}
-                    {canToggle ? (
-                      <button
-                        type="button"
-                        className={`page-break-btn${
-                          isManualBreak ? ' active' : ''
-                        }`}
-                        disabled={isBusy}
-                        title={
-                          isManualBreak
-                            ? 'Pull back onto previous page'
-                            : 'Send to next page'
-                        }
-                        onClick={() =>
-                          onTogglePageBreak(song.id, sectionIndex, !isManualBreak)
-                        }
-                      >
-                        {isManualBreak ? '↑ Pull Back' : '↳ Next Page'}
-                      </button>
-                    ) : null}
-                  </div>
+                    </div>
+                  ) : null}
 
                   <div className="lyric-lines-list">
                     {lines.map((line, lineIndex) => {
@@ -514,18 +625,36 @@ export default function LyricSheet({
                               className={`chord-lane${
                                 lineChords.length === 0 ? ' is-empty' : ''
                               }`}
-                              title="Double-click to drop a chord here"
-                              onDoubleClick={(e) =>
-                                handleLaneDoubleClick(
-                                  e,
-                                  sectionIndex,
-                                  section,
-                                  lineIndex
-                                )
+                              title={
+                                canEditChords
+                                  ? 'Double-click to drop a chord here'
+                                  : undefined
+                              }
+                              onDoubleClick={
+                                canEditChords
+                                  ? (e) =>
+                                      handleLaneDoubleClick(
+                                        e,
+                                        sectionIndex,
+                                        section,
+                                        lineIndex
+                                      )
+                                  : undefined
                               }
                             >
                               {lineChords.map((chord, chordIndex) => {
                                 const focusId = `${sectionIndex}:${lineIndex}:${chordIndex}`;
+                                if (!canEditChords) {
+                                  return (
+                                    <span
+                                      key={focusId}
+                                      className="chord-readonly"
+                                      style={{ left: `${chord.pos}em` }}
+                                    >
+                                      {chord.text}
+                                    </span>
+                                  );
+                                }
                                 return (
                                   <ChordBox
                                     key={focusId}
@@ -572,7 +701,7 @@ export default function LyricSheet({
                             {isBlank ? '\u00A0' : line}
                           </div>
 
-                          {isChordsMode ? (
+                          {canEditChords ? (
                             <div className="line-controls">
                               <button
                                 type="button"
@@ -641,12 +770,26 @@ export default function LyricSheet({
             <div className="placeholder">Lyrics pending</div>
           )}
         </div>
+
+        {showNotes && member ? (
+          <PageNotesLayer
+            memberName={member.name}
+            notes={pageNotes}
+            autoFocusNoteId={autoFocusNoteId}
+            onFocusHandled={onFocusHandled}
+            onUpdateNote={(noteId, patch) =>
+              onUpdateNote(member.id, song.id, noteId, patch)
+            }
+            onDeleteNote={(noteId) => onDeleteNote(member.id, song.id, noteId)}
+          />
+        ) : null}
       </div>
 
       <footer className="sheet-footer">
         <span>
           {band}
           {date ? ` · ${date}` : ''}
+          {member ? ` · ${member.name}'s Copy` : ''}
         </span>
         <span>
           Page {globalPageNum} of {totalPages}

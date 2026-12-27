@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import type { ChordItem } from '@/lib/gig-data';
+import type { ChordItem, MemberNotesFile, StickyNoteItem } from '@/lib/gig-data';
 import {
   commitFilesToGitHub,
   isGitHubConfigured,
@@ -11,7 +11,8 @@ import {
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const LYRICS_DIR = path.join(DATA_DIR, 'lyrics');
-const SONG_ID_RE = /^[a-z0-9-]+$/;
+const NOTES_DIR = path.join(DATA_DIR, 'notes');
+const SAFE_ID_RE = /^[a-z0-9-]+$/;
 
 interface SongSectionPatch {
   lines: string[];
@@ -19,11 +20,40 @@ interface SongSectionPatch {
   pageBreakBefore?: boolean;
 }
 
+interface SongPatch {
+  key?: string;
+  bpm?: string | number | null;
+  sections: SongSectionPatch[];
+}
+
+interface MemberNotesPatch {
+  setlistNotes?: StickyNoteItem[];
+  songs?: Record<string, StickyNoteItem[]>;
+}
+
 interface SubmitPayload {
   localOnly?: boolean;
   pin?: string;
   setlistPageBreaks?: Record<string, boolean>;
-  songs?: Record<string, { sections: SongSectionPatch[] }>;
+  songs?: Record<string, SongPatch>;
+  memberNotes?: Record<string, MemberNotesPatch>;
+}
+
+function sanitizeBpm(raw: unknown): number | string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) ? raw : null;
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (/^\d+(\.\d+)?$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      return Number.isFinite(parsed) ? parsed : trimmed;
+    }
+    return trimmed;
+  }
+  return null;
 }
 
 function sanitizeChords(
@@ -64,6 +94,52 @@ function sanitizeChords(
   return sanitized;
 }
 
+function sanitizeStickyNotes(raw: unknown): StickyNoteItem[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+
+  const clean: StickyNoteItem[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { id, pageIndex, x, y, text } = entry as {
+      id?: unknown;
+      pageIndex?: unknown;
+      x?: unknown;
+      y?: unknown;
+      text?: unknown;
+    };
+
+    if (typeof id !== 'string' || !id.trim()) continue;
+    if (typeof text !== 'string') continue;
+    const trimmedText = text.trim();
+    if (!trimmedText) continue;
+
+    const cleanPage =
+      typeof pageIndex === 'number' && Number.isInteger(pageIndex) && pageIndex >= 0
+        ? pageIndex
+        : 0;
+    const cleanX =
+      typeof x === 'number' && Number.isFinite(x)
+        ? Math.max(0, Math.min(98, Math.round(x * 100) / 100))
+        : 64;
+    const cleanY =
+      typeof y === 'number' && Number.isFinite(y)
+        ? Math.max(0, Math.min(98, Math.round(y * 100) / 100))
+        : 12;
+
+    clean.push({
+      id: id.trim(),
+      pageIndex: cleanPage,
+      x: cleanX,
+      y: cleanY,
+      text: trimmedText,
+    });
+  }
+
+  return clean;
+}
+
 function formatJson(data: unknown): string {
   return `${JSON.stringify(data, null, 2)}\n`;
 }
@@ -83,6 +159,7 @@ async function readBaseJson<T>(
 }
 
 function writeLocalFile(localPath: string, content: string): void {
+  fs.mkdirSync(path.dirname(localPath), { recursive: true });
   fs.writeFileSync(localPath, content, 'utf-8');
 }
 
@@ -127,11 +204,16 @@ export async function POST(request: Request) {
       : {};
   const songPatches =
     body.songs && typeof body.songs === 'object' ? body.songs : {};
+  const memberNotesPatches =
+    body.memberNotes && typeof body.memberNotes === 'object'
+      ? body.memberNotes
+      : {};
 
   const hasSetlistPatch = Object.keys(setlistBreaks).length > 0;
   const songIds = Object.keys(songPatches);
+  const memberIds = Object.keys(memberNotesPatches);
 
-  if (!hasSetlistPatch && songIds.length === 0) {
+  if (!hasSetlistPatch && songIds.length === 0 && memberIds.length === 0) {
     return NextResponse.json({
       ok: true,
       persisted: useGitHub && !localOnly ? 'github' : 'disk',
@@ -140,16 +222,23 @@ export async function POST(request: Request) {
   }
 
   for (const songId of songIds) {
-    if (!SONG_ID_RE.test(songId)) {
+    if (!SAFE_ID_RE.test(songId)) {
       return NextResponse.json({ error: `Invalid songId: ${songId}` }, { status: 400 });
+    }
+  }
+
+  for (const memberId of memberIds) {
+    if (!SAFE_ID_RE.test(memberId)) {
+      return NextResponse.json({ error: `Invalid memberId: ${memberId}` }, { status: 400 });
     }
   }
 
   const filesToWrite: GitHubFileCommit[] = [];
   const changedSongTitles: string[] = [];
+  const changedMemberNames: string[] = [];
 
   try {
-    // 1. Apply set list page breaks
+    // 1. Apply set list page breaks (kept for backwards compatibility)
     if (hasSetlistPatch) {
       const setlistPath = path.join(DATA_DIR, 'setlist.json');
       const setlist = await readBaseJson<{ items?: Array<Record<string, unknown>> }>(
@@ -194,6 +283,8 @@ export async function POST(request: Request) {
       const localPath = path.join(LYRICS_DIR, `${songId}.json`);
       const lyrics = await readBaseJson<{
         title?: string;
+        key?: string;
+        bpm?: number | string | null;
         sections?: Array<Record<string, unknown>>;
       }>(repoRelPath, localPath, useGitHub && !localOnly);
 
@@ -202,6 +293,13 @@ export async function POST(request: Request) {
           { error: `Lyric file for "${songId}" not found.` },
           { status: 404 }
         );
+      }
+
+      if (typeof patch.key === 'string') {
+        lyrics.key = patch.key.trim();
+      }
+      if (patch.bpm !== undefined) {
+        lyrics.bpm = sanitizeBpm(patch.bpm);
       }
 
       patch.sections.forEach((secPatch, secIdx) => {
@@ -241,6 +339,66 @@ export async function POST(request: Request) {
       );
     }
 
+    // 3. Apply per-member draggable note patches
+    for (const memberId of memberIds) {
+      const memberPatch = memberNotesPatches[memberId];
+      if (!memberPatch || typeof memberPatch !== 'object') continue;
+
+      const repoRelPath = `data/notes/${memberId}.json`;
+      const localPath = path.join(NOTES_DIR, `${memberId}.json`);
+      const existing = await readBaseJson<Partial<MemberNotesFile>>(
+        repoRelPath,
+        localPath,
+        useGitHub && !localOnly
+      );
+
+      const fallbackName = memberId.charAt(0).toUpperCase() + memberId.slice(1);
+      const notesFile: MemberNotesFile = {
+        memberId: existing?.memberId || memberId,
+        name: existing?.name || fallbackName,
+        ...(Array.isArray(existing?.setlistNotes) && existing.setlistNotes.length > 0
+          ? { setlistNotes: existing.setlistNotes }
+          : {}),
+        songs:
+          existing?.songs && typeof existing.songs === 'object'
+            ? { ...existing.songs }
+            : {},
+      };
+
+      let memberChanged = false;
+
+      if (Array.isArray(memberPatch.setlistNotes)) {
+        const cleanedSetlist = sanitizeStickyNotes(memberPatch.setlistNotes);
+        if (cleanedSetlist.length > 0) {
+          notesFile.setlistNotes = cleanedSetlist;
+        } else {
+          delete notesFile.setlistNotes;
+        }
+        memberChanged = true;
+      }
+
+      if (memberPatch.songs && typeof memberPatch.songs === 'object') {
+        for (const [songId, rawList] of Object.entries(memberPatch.songs)) {
+          if (!SAFE_ID_RE.test(songId)) continue;
+          const cleaned = sanitizeStickyNotes(rawList);
+          if (cleaned.length > 0) {
+            notesFile.songs[songId] = cleaned;
+          } else {
+            delete notesFile.songs[songId];
+          }
+          memberChanged = true;
+        }
+      }
+
+      if (memberChanged) {
+        filesToWrite.push({
+          path: repoRelPath,
+          content: formatJson(notesFile),
+        });
+        changedMemberNames.push(notesFile.name);
+      }
+    }
+
     if (filesToWrite.length === 0) {
       return NextResponse.json({
         ok: true,
@@ -255,10 +413,13 @@ export async function POST(request: Request) {
       if (changedSongTitles.length > 0) {
         summaryParts.push(changedSongTitles.join(', '));
       }
+      if (changedMemberNames.length > 0) {
+        summaryParts.push(`${changedMemberNames.join(', ')} notes`);
+      }
       if (hasSetlistPatch) {
         summaryParts.push('set list layout');
       }
-      const message = `Update chords & layout: ${summaryParts.join(' · ')} (web editor)`;
+      const message = `Update ${summaryParts.join(' · ')} (web editor)`;
       const commit = await commitFilesToGitHub(filesToWrite, message);
 
       return NextResponse.json({

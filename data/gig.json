@@ -4,5 +4,12 @@
   "subtitle": "Set List & Lyric Sheets",
   "date": "1st January 2027",
   "venue": "",
-  "notes": ""
+  "notes": "",
+  "members": [
+    { "id": "aditya", "name": "Aditya" },
+    { "id": "kaustav", "name": "Kaustav" },
+    { "id": "mehul", "name": "Mehul" },
+    { "id": "sourya", "name": "Sourya" },
+    { "id": "swarup", "name": "Swarup" }
+  ]
 }

@@ -2,10 +2,13 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
+  BandMember,
   ChordItem,
   DocumentMode,
   MasterDocument,
+  MemberNotesFile,
   ResolvedSong,
+  StickyNoteItem,
 } from '@/lib/gig-data';
 import LyricSheet, { type IndexedLyricSection } from './LyricSheet';
 import SetListSheet from './SetListSheet';
@@ -21,14 +24,33 @@ interface StoredDraftSection {
   pageBreakBefore?: boolean;
 }
 
+interface StoredDraftSongPatch {
+  key?: string;
+  bpm?: string;
+  sections: StoredDraftSection[];
+}
+
+interface MemberNotesPatch {
+  setlistNotes?: StickyNoteItem[];
+  songs?: Record<string, StickyNoteItem[]>;
+}
+
 interface StoredDraft {
   savedAt: string;
   dirtySongIds: string[];
-  songPatches: Record<string, { sections: StoredDraftSection[] }>;
+  songPatches: Record<string, StoredDraftSongPatch>;
+  dirtyMemberTargets?: Record<string, string[]>;
+  memberNotes?: Record<string, MemberNotesPatch>;
 }
 
 const DRAFT_STORAGE_KEY = 'eatbreakfast:master-doc:draft:v1';
 const PIN_STORAGE_KEY = 'eatbreakfast:master-doc:pin:v1';
+const MEMBER_STORAGE_KEY = 'eatbreakfast:master-doc:member:v1';
+const SETLIST_TARGET = '__setlist__';
+
+function createNoteId(): string {
+  return `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
 
 function formatTimeNow(): string {
   try {
@@ -41,12 +63,18 @@ function formatTimeNow(): string {
   }
 }
 
-function buildSubmitPayload(doc: MasterDocument, dirtySongIds: string[]) {
-  const songs: Record<string, { sections: StoredDraftSection[] }> = {};
+function buildSubmitPayload(
+  doc: MasterDocument,
+  dirtySongIds: string[],
+  dirtyMemberTargets: Record<string, string[]>
+) {
+  const songs: Record<string, StoredDraftSongPatch> = {};
   for (const songId of dirtySongIds) {
     const song = doc.songsById[songId];
     if (!song) continue;
     songs[songId] = {
+      key: song.key,
+      bpm: song.bpm,
       sections: song.sections.map((section) => {
         const entry: StoredDraftSection = {
           lines: section.lines,
@@ -60,7 +88,25 @@ function buildSubmitPayload(doc: MasterDocument, dirtySongIds: string[]) {
     };
   }
 
-  return { songs };
+  const memberNotes: Record<string, MemberNotesPatch> = {};
+  for (const [memberId, targets] of Object.entries(dirtyMemberTargets)) {
+    if (!Array.isArray(targets) || targets.length === 0) continue;
+    const notesFile = doc.memberNotesById[memberId];
+    const patch: MemberNotesPatch = {};
+
+    for (const target of targets) {
+      if (target === SETLIST_TARGET) {
+        patch.setlistNotes = notesFile?.setlistNotes ?? [];
+      } else {
+        if (!patch.songs) patch.songs = {};
+        patch.songs[target] = notesFile?.songs?.[target] ?? [];
+      }
+    }
+
+    memberNotes[memberId] = patch;
+  }
+
+  return { songs, memberNotes };
 }
 
 function applyDraftToDoc(baseDoc: MasterDocument, draft: StoredDraft): MasterDocument {
@@ -91,7 +137,12 @@ function applyDraftToDoc(baseDoc: MasterDocument, draft: StoredDraft): MasterDoc
       return updated;
     });
 
-    return { ...song, sections: nextSections };
+    return {
+      ...song,
+      key: typeof patch.key === 'string' ? patch.key : song.key,
+      bpm: typeof patch.bpm === 'string' ? patch.bpm : song.bpm,
+      sections: nextSections,
+    };
   });
 
   const nextSongsById: Record<string, ResolvedSong> = {};
@@ -99,10 +150,45 @@ function applyDraftToDoc(baseDoc: MasterDocument, draft: StoredDraft): MasterDoc
     nextSongsById[s.id] = s;
   }
 
+  const nextMemberNotesById: Record<string, MemberNotesFile> = {
+    ...baseDoc.memberNotesById,
+  };
+  if (draft.memberNotes && typeof draft.memberNotes === 'object') {
+    for (const [memberId, patch] of Object.entries(draft.memberNotes)) {
+      if (!patch || typeof patch !== 'object') continue;
+      const baseMember = baseDoc.members.find((m) => m.id === memberId);
+      const existing = nextMemberNotesById[memberId] ?? {
+        memberId,
+        name: baseMember?.name || memberId,
+        songs: {},
+      };
+      const mergedSongs: Record<string, StickyNoteItem[]> = { ...existing.songs };
+      if (patch.songs && typeof patch.songs === 'object') {
+        for (const [songId, list] of Object.entries(patch.songs)) {
+          if (Array.isArray(list) && list.length > 0) {
+            mergedSongs[songId] = list;
+          } else {
+            delete mergedSongs[songId];
+          }
+        }
+      }
+      const nextFile: MemberNotesFile = { ...existing, songs: mergedSongs };
+      if (Array.isArray(patch.setlistNotes)) {
+        if (patch.setlistNotes.length > 0) {
+          nextFile.setlistNotes = patch.setlistNotes;
+        } else {
+          delete nextFile.setlistNotes;
+        }
+      }
+      nextMemberNotesById[memberId] = nextFile;
+    }
+  }
+
   return {
     ...baseDoc,
     songs: nextSongs,
     songsById: nextSongsById,
+    memberNotesById: nextMemberNotesById,
   };
 }
 
@@ -152,14 +238,15 @@ function buildProbeLyricHeader(
   band: string,
   song: ResolvedSong,
   isFirst: boolean,
-  mode: DocumentMode
+  mode: DocumentMode,
+  member: BandMember | null
 ): HTMLElement[] {
   const folio = el('div', 'sheet-folio');
   folio.appendChild(
     el(
       'span',
       undefined,
-      `${band} · ${song.actName} · Song ${song.num}${mode === 'chords' ? ' · Chords' : ''}${!isFirst ? " · Cont'd (2/2)" : ''}`
+      `${band} · ${song.actName} · Song ${song.num}${mode === 'chords' ? ' · Chords' : ''}${member ? ` · ${member.name}` : ''}${!isFirst ? " · Cont'd (2/2)" : ''}`
     )
   );
   folio.appendChild(el('span', 'back-link', '↑ Set List'));
@@ -171,18 +258,30 @@ function buildProbeLyricHeader(
   }
 
   const header = el('header', 'lyric-header');
-  header.appendChild(el('h2', 'lyric-title', song.title));
-  const metaPills = [
-    song.key ? `Key: ${song.key}` : '',
-    song.bpm ? `${song.bpm} BPM` : '',
-    song.tuning ? `Tuning: ${song.tuning}` : '',
-  ].filter(Boolean);
-  if (metaPills.length) {
+  const main = el('div', 'lyric-header-main');
+  main.appendChild(el('h2', 'lyric-title', song.title));
+  if (song.tuning) {
     const meta = el('div', 'lyric-meta');
-    for (const pill of metaPills) {
-      meta.appendChild(el('span', 'meta-pill', pill));
+    meta.appendChild(el('span', 'meta-pill', `Tuning: ${song.tuning}`));
+    main.appendChild(meta);
+  }
+  header.appendChild(main);
+
+  if (!member || song.key || song.bpm) {
+    const specs = el('div', 'song-specs');
+    if (!member || song.key) {
+      const row = el('div', `song-spec-row${song.key ? '' : ' is-empty'}`);
+      row.appendChild(el('span', 'song-spec-label', 'Key'));
+      row.appendChild(el('span', 'song-spec-value', song.key || '—'));
+      specs.appendChild(row);
     }
-    header.appendChild(meta);
+    if (!member || song.bpm) {
+      const row = el('div', `song-spec-row${song.bpm ? '' : ' is-empty'}`);
+      row.appendChild(el('span', 'song-spec-label', 'BPM'));
+      row.appendChild(el('span', 'song-spec-value', song.bpm || '—'));
+      specs.appendChild(row);
+    }
+    header.appendChild(specs);
   }
 
   const nodes: HTMLElement[] = [folio, header];
@@ -197,25 +296,22 @@ function buildProbeStanza(
   mode: DocumentMode
 ): HTMLElement {
   const stanza = el('div', 'stanza');
-  const header = el(
-    'div',
-    `stanza-header${entry.section.label ? '' : ' no-label'}`
-  );
   if (entry.section.label) {
+    const header = el('div', 'stanza-header');
     header.appendChild(el('div', 'section-label', entry.section.label));
+    stanza.appendChild(header);
   }
-  if (entry.sectionIndex > 0) {
-    header.appendChild(el('button', 'page-break-btn', '↳ Next Page'));
-  }
-  stanza.appendChild(header);
 
   const linesList = el('div', 'lyric-lines-list');
   const lines = Array.isArray(entry.section.lines) ? entry.section.lines : [];
-  for (const line of lines) {
+  lines.forEach((line, lineIndex) => {
     const isBlank = line.trim() === '';
+    const lineChords = entry.section.chords?.[String(lineIndex)] ?? [];
     const row = el('div', `lyric-line-row${isBlank ? ' is-blank' : ''}`);
     if (mode === 'chords') {
-      row.appendChild(el('div', 'chord-lane'));
+      row.appendChild(
+        el('div', `chord-lane${lineChords.length === 0 ? ' is-empty' : ''}`)
+      );
     }
     row.appendChild(
       el(
@@ -225,7 +321,7 @@ function buildProbeStanza(
       )
     );
     linesList.appendChild(row);
-  }
+  });
   stanza.appendChild(linesList);
 
   if (entry.section.note) {
@@ -237,7 +333,8 @@ function buildProbeStanza(
 function measureLyricPagination(
   host: HTMLDivElement,
   doc: MasterDocument,
-  mode: DocumentMode
+  mode: DocumentMode,
+  selectedMember: BandMember | null
 ): Record<string, IndexedLyricSection[][]> {
   host.innerHTML = '';
   const band = doc.gig.band || 'EATBREAKFAST';
@@ -247,7 +344,11 @@ function measureLyricPagination(
     const body = el('div', 'sheet-body');
     const footer = el('footer', 'sheet-footer');
     footer.appendChild(
-      el('span', undefined, `${band}${doc.gig.date ? ` · ${doc.gig.date}` : ''}`)
+      el(
+        'span',
+        undefined,
+        `${band}${doc.gig.date ? ` · ${doc.gig.date}` : ''}${selectedMember ? ` · ${selectedMember.name}'s Copy` : ''}`
+      )
     );
     footer.appendChild(el('span', undefined, 'Page 99 of 99'));
     sheet.appendChild(body);
@@ -270,7 +371,13 @@ function measureLyricPagination(
       isFirst: boolean
     ): boolean => {
       const { body } = makeProbeSheet();
-      const headerNodes = buildProbeLyricHeader(band, song, isFirst, mode);
+      const headerNodes = buildProbeLyricHeader(
+        band,
+        song,
+        isFirst,
+        mode,
+        selectedMember
+      );
       for (const node of headerNodes) {
         body.appendChild(node);
       }
@@ -280,6 +387,7 @@ function measureLyricPagination(
           'lyric-body',
           song.columns === 2 ? 'two-col' : '',
           mode === 'chords' ? 'chords-mode' : '',
+          mode === 'chords' && selectedMember ? 'chords-readonly' : '',
         ]
           .filter(Boolean)
           .join(' ')
@@ -344,8 +452,13 @@ export default function MasterDocumentViewer({
 }: MasterDocumentViewerProps) {
   const [doc, setDoc] = useState<MasterDocument>(initialDoc);
   const [mode, setMode] = useState<DocumentMode>('lyrics');
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const [autoFocusNoteId, setAutoFocusNoteId] = useState<string | null>(null);
 
   const [dirtySongIds, setDirtySongIds] = useState<string[]>([]);
+  const [dirtyMemberTargets, setDirtyMemberTargets] = useState<
+    Record<string, string[]>
+  >({});
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [hasPendingSubmit, setHasPendingSubmit] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
@@ -365,6 +478,11 @@ export default function MasterDocumentViewer({
   const measureHostRef = useRef<HTMLDivElement | null>(null);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const selectedMember = useMemo(
+    () => doc.members.find((m) => m.id === selectedMemberId) ?? null,
+    [doc.members, selectedMemberId]
+  );
+
   function showStatus(
     message: string,
     tone: 'neutral' | 'ok' | 'error' = 'neutral',
@@ -383,18 +501,36 @@ export default function MasterDocumentViewer({
     }
   }
 
-  // Restore saved browser draft (if any) on mount
   useEffect(() => {
+    try {
+      const validIds = new Set(initialDoc.members.map((m) => m.id));
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('member')?.trim().toLowerCase() || '';
+      const fromStorage = window.localStorage.getItem(MEMBER_STORAGE_KEY) || '';
+
+      if (fromUrl && validIds.has(fromUrl)) {
+        setSelectedMemberId(fromUrl);
+      } else if (fromStorage && validIds.has(fromStorage)) {
+        setSelectedMemberId(fromStorage);
+      }
+    } catch {
+      // ignore URL/storage issues
+    }
+
     try {
       const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
       if (!raw) return;
       const draft = JSON.parse(raw) as StoredDraft;
-      const hasContent =
+      const hasSongDirty =
         Array.isArray(draft.dirtySongIds) && draft.dirtySongIds.length > 0;
-      if (!hasContent) return;
+      const hasNoteDirty =
+        draft.dirtyMemberTargets &&
+        Object.values(draft.dirtyMemberTargets).some((arr) => arr.length > 0);
+      if (!hasSongDirty && !hasNoteDirty) return;
 
       setDoc(applyDraftToDoc(initialDoc, draft));
-      setDirtySongIds(draft.dirtySongIds);
+      setDirtySongIds(hasSongDirty ? draft.dirtySongIds : []);
+      setDirtyMemberTargets(draft.dirtyMemberTargets ?? {});
       setHasPendingSubmit(true);
       setHasUnsavedChanges(false);
       setDraftRestored(true);
@@ -413,7 +549,6 @@ export default function MasterDocumentViewer({
     };
   }, [initialDoc]);
 
-  // Warn before closing tab only if there are edits since last Save / Submit
   useEffect(() => {
     if (!hasUnsavedChanges) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -427,10 +562,25 @@ export default function MasterDocumentViewer({
   useLayoutEffect(() => {
     const host = measureHostRef.current;
     if (!host) return;
-    setLyricSlicesBySongId(measureLyricPagination(host, doc, mode));
-  }, [doc, mode]);
+    setLyricSlicesBySongId(
+      measureLyricPagination(host, doc, mode, selectedMember)
+    );
+  }, [doc, mode, selectedMember]);
 
-  function markEdited(nextSongId: string) {
+  function handleMemberChange(nextId: string) {
+    setSelectedMemberId(nextId);
+    try {
+      if (nextId) {
+        window.localStorage.setItem(MEMBER_STORAGE_KEY, nextId);
+      } else {
+        window.localStorage.removeItem(MEMBER_STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function markSongEdited(nextSongId: string) {
     setDirtySongIds((prev) =>
       prev.includes(nextSongId) ? prev : [...prev, nextSongId]
     );
@@ -439,22 +589,28 @@ export default function MasterDocumentViewer({
     showStatus('Unsaved changes', 'neutral');
   }
 
-  function handleToggleLyricPageBreak(
+  function markMemberTargetEdited(memberId: string, target: string) {
+    setDirtyMemberTargets((prev) => {
+      const list = prev[memberId] ?? [];
+      if (list.includes(target)) return prev;
+      return { ...prev, [memberId]: [...list, target] };
+    });
+    setHasUnsavedChanges(true);
+    setHasPendingSubmit(true);
+    showStatus('Unsaved changes', 'neutral');
+  }
+
+  function handleUpdateSongMeta(
     songId: string,
-    sectionIndex: number,
-    nextValue: boolean
+    patch: { key?: string; bpm?: string }
   ) {
     const updatedSongs = doc.songs.map((song) => {
       if (song.id !== songId) return song;
-      const updatedSections = song.sections.map((section, idx) => {
-        if (idx !== sectionIndex) return section;
-        if (nextValue) {
-          return { ...section, pageBreakBefore: true };
-        }
-        const { pageBreakBefore: _removed, ...rest } = section;
-        return rest;
-      });
-      return { ...song, sections: updatedSections };
+      return {
+        ...song,
+        ...(patch.key !== undefined ? { key: patch.key } : {}),
+        ...(patch.bpm !== undefined ? { bpm: patch.bpm } : {}),
+      };
     });
 
     const updatedSongsById: Record<string, ResolvedSong> = {};
@@ -463,7 +619,7 @@ export default function MasterDocumentViewer({
     }
 
     setDoc({ ...doc, songs: updatedSongs, songsById: updatedSongsById });
-    markEdited(songId);
+    markSongEdited(songId);
   }
 
   function handleUpdateSection(
@@ -491,16 +647,126 @@ export default function MasterDocumentViewer({
     }
 
     setDoc({ ...doc, songs: updatedSongs, songsById: updatedSongsById });
-    markEdited(songId);
+    markSongEdited(songId);
+  }
+
+  function getOrCreateMemberFile(memberId: string): MemberNotesFile {
+    const memberObj = doc.members.find((m) => m.id === memberId);
+    return (
+      doc.memberNotesById[memberId] ?? {
+        memberId,
+        name: memberObj?.name || memberId,
+        songs: {},
+      }
+    );
+  }
+
+  function handleAddNote(memberId: string, songId: string, pageIndex: number) {
+    const existingFile = getOrCreateMemberFile(memberId);
+    const currentList =
+      songId === SETLIST_TARGET
+        ? existingFile.setlistNotes ?? []
+        : existingFile.songs[songId] ?? [];
+    const onThisPage = currentList.filter((n) => n.pageIndex === pageIndex).length;
+
+    const newNote: StickyNoteItem = {
+      id: createNoteId(),
+      pageIndex,
+      x: 62,
+      y: Math.min(76, 12 + (onThisPage % 5) * 14),
+      text: '',
+    };
+
+    const nextList = [...currentList, newNote];
+    const nextFile: MemberNotesFile =
+      songId === SETLIST_TARGET
+        ? { ...existingFile, setlistNotes: nextList }
+        : {
+            ...existingFile,
+            songs: { ...existingFile.songs, [songId]: nextList },
+          };
+
+    setDoc({
+      ...doc,
+      memberNotesById: { ...doc.memberNotesById, [memberId]: nextFile },
+    });
+    setAutoFocusNoteId(newNote.id);
+    markMemberTargetEdited(memberId, songId);
+  }
+
+  function handleUpdateNote(
+    memberId: string,
+    songId: string,
+    noteId: string,
+    patch: Partial<Pick<StickyNoteItem, 'x' | 'y' | 'text'>>
+  ) {
+    const existingFile = getOrCreateMemberFile(memberId);
+    const currentList =
+      songId === SETLIST_TARGET
+        ? existingFile.setlistNotes ?? []
+        : existingFile.songs[songId] ?? [];
+    const nextList = currentList.map((n) =>
+      n.id === noteId ? { ...n, ...patch } : n
+    );
+
+    const nextFile: MemberNotesFile =
+      songId === SETLIST_TARGET
+        ? { ...existingFile, setlistNotes: nextList }
+        : {
+            ...existingFile,
+            songs: { ...existingFile.songs, [songId]: nextList },
+          };
+
+    setDoc({
+      ...doc,
+      memberNotesById: { ...doc.memberNotesById, [memberId]: nextFile },
+    });
+    markMemberTargetEdited(memberId, songId);
+  }
+
+  function handleDeleteNote(memberId: string, songId: string, noteId: string) {
+    const existingFile = getOrCreateMemberFile(memberId);
+    const currentList =
+      songId === SETLIST_TARGET
+        ? existingFile.setlistNotes ?? []
+        : existingFile.songs[songId] ?? [];
+    const nextList = currentList.filter((n) => n.id !== noteId);
+
+    let nextFile: MemberNotesFile;
+    if (songId === SETLIST_TARGET) {
+      const { setlistNotes: _removed, ...rest } = existingFile;
+      nextFile =
+        nextList.length > 0 ? { ...rest, setlistNotes: nextList } : rest;
+    } else {
+      const nextSongs = { ...existingFile.songs };
+      if (nextList.length > 0) {
+        nextSongs[songId] = nextList;
+      } else {
+        delete nextSongs[songId];
+      }
+      nextFile = { ...existingFile, songs: nextSongs };
+    }
+
+    setDoc({
+      ...doc,
+      memberNotesById: { ...doc.memberNotesById, [memberId]: nextFile },
+    });
+    markMemberTargetEdited(memberId, songId);
   }
 
   function persistDraftToBrowser() {
-    const { songs } = buildSubmitPayload(doc, dirtySongIds);
+    const { songs, memberNotes } = buildSubmitPayload(
+      doc,
+      dirtySongIds,
+      dirtyMemberTargets
+    );
     const savedAt = formatTimeNow();
     const draft: StoredDraft = {
       savedAt,
       dirtySongIds,
       songPatches: songs,
+      dirtyMemberTargets,
+      memberNotes,
     };
     window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
     return savedAt;
@@ -513,13 +779,18 @@ export default function MasterDocumentViewer({
       let statusText = savedAt ? `Draft saved · ${savedAt}` : 'Draft saved';
 
       try {
-        const { songs } = buildSubmitPayload(doc, dirtySongIds);
+        const { songs, memberNotes } = buildSubmitPayload(
+          doc,
+          dirtySongIds,
+          dirtyMemberTargets
+        );
         const res = await fetch('/api/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             localOnly: true,
             songs,
+            memberNotes,
           }),
         });
         if (res.ok) {
@@ -567,7 +838,11 @@ export default function MasterDocumentViewer({
         // ignore storage errors
       }
 
-      const { songs } = buildSubmitPayload(doc, dirtySongIds);
+      const { songs, memberNotes } = buildSubmitPayload(
+        doc,
+        dirtySongIds,
+        dirtyMemberTargets
+      );
 
       const res = await fetch('/api/submit', {
         method: 'POST',
@@ -575,6 +850,7 @@ export default function MasterDocumentViewer({
         body: JSON.stringify({
           pin: storedPin,
           songs,
+          memberNotes,
         }),
       });
 
@@ -623,6 +899,7 @@ export default function MasterDocumentViewer({
       setPinDraft('');
       setPinError(null);
       setDirtySongIds([]);
+      setDirtyMemberTargets({});
       setHasUnsavedChanges(false);
       setHasPendingSubmit(false);
       setDraftRestored(false);
@@ -645,6 +922,7 @@ export default function MasterDocumentViewer({
     }
     setDoc(initialDoc);
     setDirtySongIds([]);
+    setDirtyMemberTargets({});
     setHasUnsavedChanges(false);
     setHasPendingSubmit(false);
     setDraftRestored(false);
@@ -671,6 +949,10 @@ export default function MasterDocumentViewer({
   }, [doc.songs, lyricSlicesBySongId]);
 
   const band = doc.gig.band || 'EATBREAKFAST';
+  const activeMemberFile = selectedMember
+    ? doc.memberNotesById[selectedMember.id]
+    : undefined;
+  const setlistPageNotes = activeMemberFile?.setlistNotes ?? [];
 
   return (
     <>
@@ -679,6 +961,8 @@ export default function MasterDocumentViewer({
         date={doc.gig.date}
         pageCount={totalPages}
         mode={mode}
+        members={doc.members}
+        selectedMemberId={selectedMemberId}
         hasUnsavedChanges={hasUnsavedChanges}
         hasPendingSubmit={hasPendingSubmit}
         isSaving={isSaving}
@@ -687,6 +971,7 @@ export default function MasterDocumentViewer({
         statusMessage={statusMessage}
         statusTone={statusTone}
         onModeChange={setMode}
+        onMemberChange={handleMemberChange}
         onSave={handleSave}
         onSubmit={() => handleSubmit()}
         onDiscardDraft={handleDiscardDraft}
@@ -700,29 +985,54 @@ export default function MasterDocumentViewer({
             songsById={doc.songsById}
             totalPages={totalPages}
             pageNumberBySongId={pageNumberBySongId}
+            mode={mode}
+            member={selectedMember}
+            pageNotes={setlistPageNotes}
+            autoFocusNoteId={autoFocusNoteId}
+            onFocusHandled={() => setAutoFocusNoteId(null)}
+            onAddSetlistNote={(memberId) => handleAddNote(memberId, SETLIST_TARGET, 0)}
+            onUpdateSetlistNote={(memberId, noteId, patch) =>
+              handleUpdateNote(memberId, SETLIST_TARGET, noteId, patch)
+            }
+            onDeleteSetlistNote={(memberId, noteId) =>
+              handleDeleteNote(memberId, SETLIST_TARGET, noteId)
+            }
           />
 
           {doc.songs.map((song) => {
             const slices = lyricSlicesBySongId[song.id] ?? [[]];
             const firstPageNum = songStartPage[song.id] ?? 1;
+            const songNotes = activeMemberFile?.songs?.[song.id] ?? [];
 
-            return slices.map((sections, songPageIndex) => (
-              <LyricSheet
-                key={`song-${song.id}-page-${songPageIndex}`}
-                band={band}
-                date={doc.gig.date}
-                song={song}
-                sections={sections}
-                songPageIndex={songPageIndex}
-                totalSongPages={slices.length}
-                globalPageNum={firstPageNum + songPageIndex}
-                totalPages={totalPages}
-                mode={mode}
-                busyKey={null}
-                onTogglePageBreak={handleToggleLyricPageBreak}
-                onUpdateSection={handleUpdateSection}
-              />
-            ));
+            return slices.map((sections, songPageIndex) => {
+              const pageNotes = songNotes.filter(
+                (n) => n.pageIndex === songPageIndex
+              );
+
+              return (
+                <LyricSheet
+                  key={`song-${song.id}-page-${songPageIndex}`}
+                  band={band}
+                  date={doc.gig.date}
+                  song={song}
+                  sections={sections}
+                  songPageIndex={songPageIndex}
+                  totalSongPages={slices.length}
+                  globalPageNum={firstPageNum + songPageIndex}
+                  totalPages={totalPages}
+                  mode={mode}
+                  member={selectedMember}
+                  pageNotes={pageNotes}
+                  autoFocusNoteId={autoFocusNoteId}
+                  onFocusHandled={() => setAutoFocusNoteId(null)}
+                  onUpdateSection={handleUpdateSection}
+                  onUpdateSongMeta={handleUpdateSongMeta}
+                  onAddNote={handleAddNote}
+                  onUpdateNote={handleUpdateNote}
+                  onDeleteNote={handleDeleteNote}
+                />
+              );
+            });
           })}
         </main>
       </div>

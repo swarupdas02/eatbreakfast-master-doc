@@ -89,6 +89,46 @@ body {
   display: inline-block;
 }
 
+.toolbar-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.member-picker-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.member-select {
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid var(--rule-heavy);
+  border-radius: 0;
+  padding: 2px 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.member-select:hover,
+.member-select:focus {
+  background: var(--hover);
+}
+
 .toolbar-page-count {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -346,6 +386,7 @@ body {
 }
 
 .sheet-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -379,6 +420,7 @@ body {
 
 /* Newspaper Masthead (Set List Header) */
 .masthead {
+  position: relative;
   text-align: center;
   padding-bottom: 10px;
   margin-bottom: 16px;
@@ -574,48 +616,160 @@ body {
   justify-content: center;
 }
 
-/* Screen-only Page Break Control */
-.page-break-btn {
+/* Folio actions & draggable page-bounded notes */
+.folio-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-note-btn {
   appearance: none;
   font-family: inherit;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 2px 6px;
-  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border: 1px solid var(--rule-heavy);
   border-radius: 0;
-  background: var(--paper);
-  color: var(--muted);
+  background: var(--tint);
+  color: var(--ink);
   cursor: pointer;
-  opacity: 0.48;
-  transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
   white-space: nowrap;
 }
 
-.page-break-btn:hover,
-.act-header:hover .page-break-btn,
-.break-banner:hover .page-break-btn,
-.stanza:hover .page-break-btn {
-  opacity: 1;
-}
-
-.page-break-btn:hover {
-  border-color: var(--rule-heavy);
-  color: var(--ink);
-  background: var(--hover);
-}
-
-.page-break-btn.active {
-  opacity: 1;
-  border-color: var(--rule-heavy);
+.add-note-btn:hover {
   background: var(--rule-heavy);
   color: var(--paper);
 }
 
-.page-break-btn:disabled {
-  opacity: 0.35;
-  cursor: wait;
+.setlist-note-btn {
+  position: absolute;
+  top: 4px;
+  right: 0;
+}
+
+.page-notes-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.sticky-note {
+  position: absolute;
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 240px;
+  background: rgba(255, 241, 148, 0.38);
+  border: 1px solid rgba(196, 174, 72, 0.45);
+  box-shadow: none;
+  cursor: grab;
+  user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.sticky-note:hover,
+.sticky-note.dragging {
+  background: rgba(255, 241, 148, 0.54);
+  border-color: rgba(168, 146, 48, 0.65);
+}
+
+.sticky-note.dragging {
+  cursor: grabbing;
+  z-index: 30;
+}
+
+.sticky-note.editing {
+  cursor: text;
+  user-select: auto;
+  background: rgba(255, 241, 148, 0.52);
+  border-color: rgba(168, 146, 48, 0.72);
+  z-index: 25;
+}
+
+.sticky-note-delete {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(60, 52, 16, 0.7);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 1px;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.sticky-note:hover .sticky-note-delete,
+.sticky-note:focus-within .sticky-note-delete {
+  opacity: 1;
+}
+
+.sticky-note-delete:hover {
+  color: var(--ink);
+}
+
+.sticky-note-sizer {
+  display: grid;
+}
+
+.sticky-note-textarea,
+.sticky-note-text,
+.sticky-note-mirror {
+  display: block;
+  min-height: 0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink);
+  padding: 2px 15px 2px 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sticky-note-mirror {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sticky-note-textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+}
+
+.sticky-note-textarea::placeholder {
+  color: rgba(70, 62, 22, 0.55);
+}
+
+.sticky-note.is-empty .sticky-note-text {
+  color: rgba(70, 62, 22, 0.55);
+}
+
+.sticky-note-print-text {
+  display: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink);
+  padding: 2px 4px;
 }
 
 /* Lyric Sheets */
@@ -635,10 +789,86 @@ body {
 }
 
 .lyric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
   border-bottom: 4px double var(--rule-heavy);
   padding-bottom: 10px;
   margin-bottom: 18px;
   flex-shrink: 0;
+}
+
+.lyric-header-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.song-specs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+}
+
+.song-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.song-spec-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.song-spec-input {
+  appearance: none;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  border-radius: 0;
+  padding: 0 2px 1px;
+  width: 68px;
+  text-align: right;
+  outline: none;
+}
+
+.song-spec-input:hover,
+.song-spec-input:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--rule-heavy);
+  background: var(--tint);
+}
+
+.song-spec-input::placeholder {
+  color: var(--subtle);
+  font-weight: 400;
+}
+
+.song-spec-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  min-width: 34px;
+  text-align: right;
 }
 
 .lyric-title {
@@ -755,6 +985,35 @@ body {
 
 .lyric-body.chords-mode .lyric-line-row:hover {
   background: var(--tint);
+}
+
+.lyric-body.chords-mode.chords-readonly .lyric-line-row:hover {
+  background: transparent;
+}
+
+.lyric-body.chords-mode.chords-readonly .lyric-line-blank {
+  border-bottom: none;
+}
+
+.lyric-body.chords-mode.chords-readonly .chord-lane.is-empty {
+  height: 0;
+  margin-top: 0;
+}
+
+.lyric-body.chords-mode.chords-readonly .lyric-line-row.is-blank .chord-lane.is-empty {
+  height: 0.55em;
+}
+
+.chord-readonly {
+  position: absolute;
+  bottom: 0;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 0.84em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .lyric-body.chords-mode .lyric-line-blank {
@@ -969,11 +1228,40 @@ body {
   .toolbar,
   .back-link,
   .song-status,
-  .page-break-btn,
+  .add-note-btn,
+  .setlist-note-btn,
+  .sticky-note-delete,
+  .sticky-note.is-empty,
+  .sticky-note-textarea,
+  .sticky-note-text,
   .line-controls,
+  .song-spec-row.is-empty,
   .pin-modal-backdrop,
   .a4-measure-host {
     display: none !important;
+  }
+
+  .sticky-note {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    background: rgba(255, 241, 148, 0.38) !important;
+    border: 1px solid rgba(196, 174, 72, 0.4) !important;
+  }
+
+  .sticky-note-print-text {
+    display: block !important;
+  }
+
+  .song-spec-input {
+    border-bottom: none !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: 90px;
+  }
+
+  .song-specs {
+    border-left-color: var(--border) !important;
   }
 
   .lyric-body {

@@ -1,12 +1,14 @@
 'use client';
 
-import type { DocumentMode } from '@/lib/gig-data';
+import type { BandMember, DocumentMode } from '@/lib/gig-data';
 
 interface ToolbarProps {
   band: string;
   date?: string;
   pageCount: number;
   mode: DocumentMode;
+  members: BandMember[];
+  selectedMemberId: string;
   hasUnsavedChanges: boolean;
   hasPendingSubmit: boolean;
   isSaving: boolean;
@@ -15,6 +17,7 @@ interface ToolbarProps {
   statusMessage: string | null;
   statusTone: 'neutral' | 'ok' | 'error';
   onModeChange: (mode: DocumentMode) => void;
+  onMemberChange: (memberId: string) => void;
   onSave: () => void;
   onSubmit: () => void;
   onDiscardDraft: () => void;
@@ -25,6 +28,8 @@ export default function Toolbar({
   date,
   pageCount,
   mode,
+  members,
+  selectedMemberId,
   hasUnsavedChanges,
   hasPendingSubmit,
   isSaving,
@@ -33,6 +38,7 @@ export default function Toolbar({
   statusMessage,
   statusTone,
   onModeChange,
+  onMemberChange,
   onSave,
   onSubmit,
   onDiscardDraft,
@@ -46,9 +52,29 @@ export default function Toolbar({
           <span className="dot" />
           <span>{label}</span>
         </div>
-        <span className="toolbar-page-count">
-          {pageCount} {pageCount === 1 ? 'A4 Page' : 'A4 Pages'}
-        </span>
+        <div className="toolbar-top-right">
+          {members.length > 0 ? (
+            <label className="member-picker">
+              <span className="member-picker-label">View:</span>
+              <select
+                className="member-select"
+                value={selectedMemberId}
+                onChange={(e) => onMemberChange(e.target.value)}
+                aria-label="Select band member copy"
+              >
+                <option value="">Band (Master)</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <span className="toolbar-page-count">
+            {pageCount} {pageCount === 1 ? 'A4 Page' : 'A4 Pages'}
+          </span>
+        </div>
       </div>
 
       <div className="toolbar-actions">

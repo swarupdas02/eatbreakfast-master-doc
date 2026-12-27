@@ -2,6 +2,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isGitHubConfigured, readGitHubJson } from './github-store';
 
+export interface BandMember {
+  id: string;
+  name: string;
+}
+
+export interface StickyNoteItem {
+  id: string;
+  pageIndex: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+export interface MemberNotesFile {
+  memberId: string;
+  name: string;
+  setlistNotes?: StickyNoteItem[];
+  songs: Record<string, StickyNoteItem[]>;
+}
+
 export interface GigInfo {
   band: string;
   title?: string;
@@ -9,6 +29,7 @@ export interface GigInfo {
   date?: string;
   venue?: string;
   notes?: string;
+  members?: BandMember[];
 }
 
 export interface SetlistSongRef {
@@ -88,6 +109,8 @@ export interface MasterDocument {
   setlist: SetlistData;
   songs: ResolvedSong[];
   songsById: Record<string, ResolvedSong>;
+  members: BandMember[];
+  memberNotesById: Record<string, MemberNotesFile>;
   actCount: number;
   breakCount: number;
   readyCount: number;
@@ -95,6 +118,7 @@ export interface MasterDocument {
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const LYRICS_DIR = path.join(DATA_DIR, 'lyrics');
+const NOTES_DIR = path.join(DATA_DIR, 'notes');
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -110,6 +134,61 @@ function readLocalLyrics(songId: string): SongLyrics | null {
     return readLocalJson<SongLyrics>(path.join(LYRICS_DIR, `${songId}.json`));
   } catch {
     return null;
+  }
+}
+
+function normalizeNotesList(raw: unknown): StickyNoteItem[] {
+  if (!Array.isArray(raw)) return [];
+  const items: StickyNoteItem[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { id, pageIndex, x, y, text } = entry as Partial<StickyNoteItem>;
+    if (typeof id !== 'string' || !id) continue;
+    items.push({
+      id,
+      pageIndex: typeof pageIndex === 'number' && Number.isInteger(pageIndex) && pageIndex >= 0 ? pageIndex : 0,
+      x: typeof x === 'number' && Number.isFinite(x) ? x : 64,
+      y: typeof y === 'number' && Number.isFinite(y) ? y : 12,
+      text: typeof text === 'string' ? text : '',
+    });
+  }
+  return items;
+}
+
+function normalizeMemberNotesFile(
+  parsed: Partial<MemberNotesFile> | null,
+  member: BandMember
+): MemberNotesFile {
+  const songs: Record<string, StickyNoteItem[]> = {};
+  if (parsed?.songs && typeof parsed.songs === 'object') {
+    for (const [songId, list] of Object.entries(parsed.songs)) {
+      const normalized = normalizeNotesList(list);
+      if (normalized.length > 0) {
+        songs[songId] = normalized;
+      }
+    }
+  }
+  const setlistNotes = normalizeNotesList(parsed?.setlistNotes);
+  return {
+    memberId: parsed?.memberId || member.id,
+    name: parsed?.name || member.name,
+    ...(setlistNotes.length > 0 ? { setlistNotes } : {}),
+    songs,
+  };
+}
+
+function readLocalMemberNotes(member: BandMember): MemberNotesFile {
+  try {
+    const parsed = readLocalJson<Partial<MemberNotesFile>>(
+      path.join(NOTES_DIR, `${member.id}.json`)
+    );
+    return normalizeMemberNotesFile(parsed, member);
+  } catch {
+    return {
+      memberId: member.id,
+      name: member.name,
+      songs: {},
+    };
   }
 }
 
@@ -141,6 +220,22 @@ async function readLyricsFile(songId: string): Promise<SongLyrics | null> {
   return readLocalLyrics(songId);
 }
 
+async function readMemberNotesFile(member: BandMember): Promise<MemberNotesFile> {
+  if (isGitHubConfigured()) {
+    try {
+      const remote = await readGitHubJson<Partial<MemberNotesFile>>(
+        `data/notes/${member.id}.json`
+      );
+      if (remote !== null) {
+        return normalizeMemberNotesFile(remote, member);
+      }
+    } catch (err) {
+      console.error(`Falling back to local notes for ${member.id}:`, err);
+    }
+  }
+  return readLocalMemberNotes(member);
+}
+
 function hasLyrics(lyrics: SongLyrics | null): boolean {
   if (!lyrics || !Array.isArray(lyrics.sections)) {
     return false;
@@ -162,6 +257,7 @@ export async function loadMasterDocument(): Promise<MasterDocument> {
     readDataJson<SetlistData>('data/setlist.json', path.join(DATA_DIR, 'setlist.json')),
   ]);
 
+  const members: BandMember[] = Array.isArray(gig.members) ? gig.members : [];
   const items = Array.isArray(setlist.items) ? setlist.items : [];
   const songRefs: Array<{ actName: string; songRef: SetlistSongRef }> = [];
   let actCount = 0;
@@ -182,9 +278,10 @@ export async function loadMasterDocument(): Promise<MasterDocument> {
     }
   }
 
-  const loadedLyrics = await Promise.all(
-    songRefs.map(({ songRef }) => readLyricsFile(songRef.id))
-  );
+  const [loadedLyrics, loadedNotes] = await Promise.all([
+    Promise.all(songRefs.map(({ songRef }) => readLyricsFile(songRef.id))),
+    Promise.all(members.map((member) => readMemberNotesFile(member))),
+  ]);
 
   const songs: ResolvedSong[] = [];
   const songsById: Record<string, ResolvedSong> = {};
@@ -219,6 +316,11 @@ export async function loadMasterDocument(): Promise<MasterDocument> {
     songsById[resolved.id] = resolved;
   });
 
+  const memberNotesById: Record<string, MemberNotesFile> = {};
+  for (const notesFile of loadedNotes) {
+    memberNotesById[notesFile.memberId] = notesFile;
+  }
+
   const readyCount = songs.filter((song) => song.ready).length;
 
   return {
@@ -226,6 +328,8 @@ export async function loadMasterDocument(): Promise<MasterDocument> {
     setlist: { items },
     songs,
     songsById,
+    members,
+    memberNotesById,
     actCount,
     breakCount,
     readyCount,
