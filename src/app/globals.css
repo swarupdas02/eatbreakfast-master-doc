@@ -171,6 +171,146 @@ body {
   background: var(--rule-heavy);
 }
 
+.btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.btn:disabled:hover {
+  border-color: var(--border);
+  background: var(--tint);
+}
+
+.btn-save.dirty {
+  border-color: var(--rule-heavy);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.btn-submit.pending {
+  border-color: var(--rule-heavy);
+  background: var(--rule-heavy);
+  color: var(--paper);
+}
+
+.btn-submit.pending:hover {
+  opacity: 0.86;
+  background: var(--rule-heavy);
+}
+
+.toolbar-status-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
+
+.toolbar-status {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.toolbar-status.status-ok {
+  color: var(--ink);
+  font-weight: 700;
+  font-style: normal;
+}
+
+.toolbar-status.status-error {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.btn-discard {
+  appearance: none;
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-discard:hover {
+  color: var(--ink);
+}
+
+/* Band Passcode Modal */
+.pin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(16, 18, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pin-modal {
+  width: 100%;
+  max-width: 340px;
+  background: var(--paper);
+  border: 2px solid var(--rule-heavy);
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.pin-modal-title {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 2px double var(--rule-heavy);
+  padding-bottom: 6px;
+}
+
+.pin-modal-desc {
+  margin: 10px 0 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.pin-modal-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 7px 10px;
+  border: 1px solid var(--rule-heavy);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+}
+
+.pin-modal-error {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pin-modal-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 /* Scrollable viewport wrapper keeps exact A4 ratio on narrow screens */
 .pages-viewport {
   overflow-x: auto;
@@ -864,6 +1004,7 @@ body {
   .song-status,
   .page-break-btn,
   .line-controls,
+  .pin-modal-backdrop,
   .a4-measure-host {
     display: none !important;
   }

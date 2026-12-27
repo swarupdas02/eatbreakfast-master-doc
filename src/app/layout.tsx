@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { loadGigInfo } from '@/lib/gig-data';
 import './globals.css';
 
-export function generateMetadata(): Metadata {
-  const gig = loadGigInfo();
+export async function generateMetadata(): Promise<Metadata> {
+  const gig = await loadGigInfo();
   const band = gig.band || 'BAND';
   const title = gig.title || 'Master Document';
   return {

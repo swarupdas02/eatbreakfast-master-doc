@@ -1,7 +1,7 @@
 import MasterDocumentViewer from '@/components/MasterDocumentViewer';
 import { loadMasterDocument } from '@/lib/gig-data';
 
-export default function HomePage() {
-  const doc = loadMasterDocument();
+export default async function HomePage() {
+  const doc = await loadMasterDocument();
   return <MasterDocumentViewer initialDoc={doc} />;
 }

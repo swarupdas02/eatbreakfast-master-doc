@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   ChordItem,
   DocumentMode,
@@ -23,10 +23,130 @@ interface PaginationState {
   lyricSlicesBySongId: Record<string, IndexedLyricSection[][]>;
 }
 
+interface StoredDraftSection {
+  lines: string[];
+  chords?: Record<string, ChordItem[]>;
+  pageBreakBefore?: boolean;
+}
+
+interface StoredDraft {
+  savedAt: string;
+  dirtySetlist: boolean;
+  dirtySongIds: string[];
+  setlistPageBreaks: Record<string, boolean>;
+  songPatches: Record<string, { sections: StoredDraftSection[] }>;
+}
+
+const DRAFT_STORAGE_KEY = 'eatbreakfast:master-doc:draft:v1';
+const PIN_STORAGE_KEY = 'eatbreakfast:master-doc:pin:v1';
+
 function isRenderableSetlistItem(
   item: SetlistItem
 ): item is SetlistActItem | SetlistBreakItem {
   return item.type === 'act' || item.type === 'break';
+}
+
+function formatTimeNow(): string {
+  try {
+    return new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
+function buildSubmitPayload(
+  doc: MasterDocument,
+  dirtySetlist: boolean,
+  dirtySongIds: string[]
+) {
+  const setlistPageBreaks: Record<string, boolean> = {};
+  if (dirtySetlist) {
+    doc.setlist.items.forEach((item, idx) => {
+      if (item.type === 'page-break') return;
+      setlistPageBreaks[String(idx)] = Boolean(item.pageBreakBefore);
+    });
+  }
+
+  const songs: Record<string, { sections: StoredDraftSection[] }> = {};
+  for (const songId of dirtySongIds) {
+    const song = doc.songsById[songId];
+    if (!song) continue;
+    songs[songId] = {
+      sections: song.sections.map((section) => {
+        const entry: StoredDraftSection = {
+          lines: section.lines,
+          pageBreakBefore: Boolean(section.pageBreakBefore),
+        };
+        if (section.chords && Object.keys(section.chords).length > 0) {
+          entry.chords = section.chords;
+        }
+        return entry;
+      }),
+    };
+  }
+
+  return { setlistPageBreaks, songs };
+}
+
+function applyDraftToDoc(baseDoc: MasterDocument, draft: StoredDraft): MasterDocument {
+  const nextItems = baseDoc.setlist.items.map((item, idx) => {
+    if (item.type === 'page-break') return item;
+    const key = String(idx);
+    if (!Object.prototype.hasOwnProperty.call(draft.setlistPageBreaks, key)) {
+      return item;
+    }
+    const val = Boolean(draft.setlistPageBreaks[key]);
+    if (val) {
+      return { ...item, pageBreakBefore: true };
+    }
+    const { pageBreakBefore: _removed, ...rest } = item;
+    return rest;
+  });
+
+  const nextSongs = baseDoc.songs.map((song) => {
+    const patch = draft.songPatches?.[song.id];
+    if (!patch || !Array.isArray(patch.sections)) return song;
+
+    const nextSections = song.sections.map((section, idx) => {
+      const secPatch = patch.sections[idx];
+      if (!secPatch) return section;
+
+      const updated = { ...section };
+      if (Array.isArray(secPatch.lines)) {
+        updated.lines = secPatch.lines;
+      }
+      if (secPatch.chords && Object.keys(secPatch.chords).length > 0) {
+        updated.chords = secPatch.chords;
+      } else {
+        delete updated.chords;
+      }
+      if (typeof secPatch.pageBreakBefore === 'boolean') {
+        if (secPatch.pageBreakBefore) {
+          updated.pageBreakBefore = true;
+        } else {
+          delete updated.pageBreakBefore;
+        }
+      }
+      return updated;
+    });
+
+    return { ...song, sections: nextSections };
+  });
+
+  const nextSongsById: Record<string, ResolvedSong> = {};
+  for (const s of nextSongs) {
+    nextSongsById[s.id] = s;
+  }
+
+  return {
+    ...baseDoc,
+    setlist: { items: nextItems },
+    songs: nextSongs,
+    songsById: nextSongsById,
+  };
 }
 
 function buildManualPagination(doc: MasterDocument): PaginationState {
@@ -457,17 +577,104 @@ export default function MasterDocumentViewer({
   const [mode, setMode] = useState<DocumentMode>('lyrics');
   const [lyricRem, setLyricRem] = useState(1.12);
   const [isDark, setIsDark] = useState(false);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
+
+  const [dirtySetlist, setDirtySetlist] = useState(false);
+  const [dirtySongIds, setDirtySongIds] = useState<string[]>([]);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [hasPendingSubmit, setHasPendingSubmit] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusTone, setStatusTone] = useState<'neutral' | 'ok' | 'error'>('neutral');
+
+  const [showPinModal, setShowPinModal] = useState(false);
+  const [pinDraft, setPinDraft] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
+
   const [pagination, setPagination] = useState<PaginationState>(() =>
     buildManualPagination(initialDoc)
   );
   const measureHostRef = useRef<HTMLDivElement | null>(null);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showStatus(
+    message: string,
+    tone: 'neutral' | 'ok' | 'error' = 'neutral',
+    autoClearMs?: number
+  ) {
+    if (statusTimerRef.current) {
+      clearTimeout(statusTimerRef.current);
+      statusTimerRef.current = null;
+    }
+    setStatusMessage(message);
+    setStatusTone(tone);
+    if (autoClearMs) {
+      statusTimerRef.current = setTimeout(() => {
+        setStatusMessage(null);
+      }, autoClearMs);
+    }
+  }
+
+  // Restore saved browser draft (if any) on mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as StoredDraft;
+      const hasContent =
+        draft.dirtySetlist ||
+        (Array.isArray(draft.dirtySongIds) && draft.dirtySongIds.length > 0);
+      if (!hasContent) return;
+
+      setDoc(applyDraftToDoc(initialDoc, draft));
+      setDirtySetlist(Boolean(draft.dirtySetlist));
+      setDirtySongIds(Array.isArray(draft.dirtySongIds) ? draft.dirtySongIds : []);
+      setHasPendingSubmit(true);
+      setHasUnsavedChanges(false);
+      setDraftRestored(true);
+      showStatus(
+        draft.savedAt ? `Draft restored · ${draft.savedAt}` : 'Draft restored',
+        'neutral'
+      );
+    } catch {
+      // Ignore corrupt draft data
+    }
+
+    return () => {
+      if (statusTimerRef.current) {
+        clearTimeout(statusTimerRef.current);
+      }
+    };
+  }, [initialDoc]);
+
+  // Warn before closing tab only if there are edits since last Save / Submit
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   useLayoutEffect(() => {
     const host = measureHostRef.current;
     if (!host) return;
     setPagination(measurePagination(host, doc, mode));
   }, [doc, lyricRem, mode]);
+
+  function markEdited(nextDirtySetlist: boolean, nextSongId?: string) {
+    setDirtySetlist((prev) => prev || nextDirtySetlist);
+    if (nextSongId) {
+      setDirtySongIds((prev) => (prev.includes(nextSongId) ? prev : [...prev, nextSongId]));
+    }
+    setHasUnsavedChanges(true);
+    setHasPendingSubmit(true);
+    showStatus('Unsaved changes', 'neutral');
+  }
 
   function handleAdjustFont(delta: number) {
     const next = Math.max(0.8, Math.min(1.8, +(lyricRem + delta).toFixed(2)));
@@ -480,14 +687,7 @@ export default function MasterDocumentViewer({
     setIsDark(dark);
   }
 
-  async function handleToggleSetlistPageBreak(
-    itemIndex: number,
-    nextValue: boolean
-  ) {
-    const key = `setlist:${itemIndex}`;
-    setBusyKey(key);
-    const prevDoc = doc;
-
+  function handleToggleSetlistPageBreak(itemIndex: number, nextValue: boolean) {
     const updatedItems = doc.setlist.items.map((item, idx) => {
       if (idx !== itemIndex || item.type === 'page-break') return item;
       if (nextValue) {
@@ -498,40 +698,14 @@ export default function MasterDocumentViewer({
     });
 
     setDoc({ ...doc, setlist: { items: updatedItems } });
-
-    try {
-      const res = await fetch('/api/page-break', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          target: 'setlist',
-          itemIndex,
-          pageBreakBefore: nextValue,
-        }),
-      });
-      if (!res.ok) {
-        if (res.status === 404 || res.status === 405) {
-          return;
-        }
-        throw new Error(`HTTP ${res.status}`);
-      }
-    } catch (err) {
-      console.error('Failed to persist set list page break:', err);
-      setDoc(prevDoc);
-    } finally {
-      setBusyKey(null);
-    }
+    markEdited(true);
   }
 
-  async function handleToggleLyricPageBreak(
+  function handleToggleLyricPageBreak(
     songId: string,
     sectionIndex: number,
     nextValue: boolean
   ) {
-    const key = `lyric:${songId}:${sectionIndex}`;
-    setBusyKey(key);
-    const prevDoc = doc;
-
     const updatedSongs = doc.songs.map((song) => {
       if (song.id !== songId) return song;
       const updatedSections = song.sections.map((section, idx) => {
@@ -551,40 +725,15 @@ export default function MasterDocumentViewer({
     }
 
     setDoc({ ...doc, songs: updatedSongs, songsById: updatedSongsById });
-
-    try {
-      const res = await fetch('/api/page-break', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          target: 'lyric',
-          songId,
-          sectionIndex,
-          pageBreakBefore: nextValue,
-        }),
-      });
-      if (!res.ok) {
-        if (res.status === 404 || res.status === 405) {
-          return;
-        }
-        throw new Error(`HTTP ${res.status}`);
-      }
-    } catch (err) {
-      console.error('Failed to persist lyric page break:', err);
-      setDoc(prevDoc);
-    } finally {
-      setBusyKey(null);
-    }
+    markEdited(false, songId);
   }
 
-  async function handleUpdateSection(
+  function handleUpdateSection(
     songId: string,
     sectionIndex: number,
     lines: string[],
     chords: Record<string, ChordItem[]>
   ) {
-    const prevDoc = doc;
-
     const updatedSongs = doc.songs.map((song) => {
       if (song.id !== songId) return song;
       const updatedSections = song.sections.map((section, idx) => {
@@ -604,28 +753,184 @@ export default function MasterDocumentViewer({
     }
 
     setDoc({ ...doc, songs: updatedSongs, songsById: updatedSongsById });
+    markEdited(false, songId);
+  }
+
+  function persistDraftToBrowser() {
+    const { setlistPageBreaks, songs } = buildSubmitPayload(
+      doc,
+      dirtySetlist,
+      dirtySongIds
+    );
+    const savedAt = formatTimeNow();
+    const draft: StoredDraft = {
+      savedAt,
+      dirtySetlist,
+      dirtySongIds,
+      setlistPageBreaks,
+      songPatches: songs,
+    };
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    return savedAt;
+  }
+
+  async function handleSave() {
+    setIsSaving(true);
+    try {
+      const savedAt = persistDraftToBrowser();
+      let statusText = savedAt ? `Draft saved · ${savedAt}` : 'Draft saved';
+
+      // When running locally (`npm run dev`), also save straight to JSON files on disk.
+      try {
+        const { setlistPageBreaks, songs } = buildSubmitPayload(
+          doc,
+          dirtySetlist,
+          dirtySongIds
+        );
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            localOnly: true,
+            setlistPageBreaks,
+            songs,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { persisted?: string };
+          if (data.persisted === 'disk') {
+            window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+            setDraftRestored(false);
+            statusText = savedAt ? `Saved to disk · ${savedAt}` : 'Saved to disk';
+          }
+        }
+      } catch {
+        // Browser draft is already safely saved
+      }
+
+      setHasUnsavedChanges(false);
+      showStatus(statusText, 'ok');
+    } catch {
+      showStatus('Could not save draft in browser', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleSubmit(overridePin?: string) {
+    if (!hasPendingSubmit && !overridePin) return;
+
+    const storedPin =
+      overridePin ??
+      (() => {
+        try {
+          return window.localStorage.getItem(PIN_STORAGE_KEY) || undefined;
+        } catch {
+          return undefined;
+        }
+      })();
+
+    setIsSubmitting(true);
+    setPinError(null);
+    showStatus('Submitting…', 'neutral');
 
     try {
-      const res = await fetch('/api/lyrics', {
+      // Ensure local draft backup exists while submitting
+      try {
+        persistDraftToBrowser();
+      } catch {
+        // ignore storage errors
+      }
+
+      const { setlistPageBreaks, songs } = buildSubmitPayload(
+        doc,
+        dirtySetlist,
+        dirtySongIds
+      );
+
+      const res = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          songId,
-          sectionIndex,
-          lines,
-          chords,
+          pin: storedPin,
+          setlistPageBreaks,
+          songs,
         }),
       });
-      if (!res.ok) {
-        if (res.status === 404 || res.status === 405) {
-          return;
-        }
-        throw new Error(`HTTP ${res.status}`);
+
+      if (res.status === 404 || res.status === 405) {
+        setHasUnsavedChanges(false);
+        showStatus('Saved locally — open Vercel site to submit', 'neutral');
+        return;
       }
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        requiresPin?: boolean;
+      };
+
+      if (res.status === 401 && data.requiresPin) {
+        if (overridePin) {
+          setPinError('Incorrect passcode. Please try again.');
+        } else {
+          setPinError(null);
+        }
+        setShowPinModal(true);
+        setStatusMessage(null);
+        return;
+      }
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Submit failed (${res.status})`);
+      }
+
+      if (overridePin) {
+        try {
+          window.localStorage.setItem(PIN_STORAGE_KEY, overridePin);
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      try {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+
+      setShowPinModal(false);
+      setPinDraft('');
+      setPinError(null);
+      setDirtySetlist(false);
+      setDirtySongIds([]);
+      setHasUnsavedChanges(false);
+      setHasPendingSubmit(false);
+      setDraftRestored(false);
+      showStatus('Submitted ✓', 'ok', 4500);
     } catch (err) {
-      console.error('Failed to persist section chords/lines:', err);
-      setDoc(prevDoc);
+      showStatus(
+        err instanceof Error ? err.message : 'Submit failed — draft kept safe',
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
+  }
+
+  function handleDiscardDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setDoc(initialDoc);
+    setDirtySetlist(false);
+    setDirtySongIds([]);
+    setHasUnsavedChanges(false);
+    setHasPendingSubmit(false);
+    setDraftRestored(false);
+    showStatus('Draft discarded', 'neutral', 2500);
   }
 
   const { totalPages, pageNumberBySongId, songStartPage } = useMemo(() => {
@@ -657,7 +962,17 @@ export default function MasterDocumentViewer({
         pageCount={totalPages}
         mode={mode}
         isDark={isDark}
+        hasUnsavedChanges={hasUnsavedChanges}
+        hasPendingSubmit={hasPendingSubmit}
+        isSaving={isSaving}
+        isSubmitting={isSubmitting}
+        draftRestored={draftRestored}
+        statusMessage={statusMessage}
+        statusTone={statusTone}
         onModeChange={setMode}
+        onSave={handleSave}
+        onSubmit={() => handleSubmit()}
+        onDiscardDraft={handleDiscardDraft}
         onAdjustFont={handleAdjustFont}
         onToggleTheme={handleToggleTheme}
       />
@@ -679,7 +994,7 @@ export default function MasterDocumentViewer({
               globalPageNum={idx + 1}
               totalPages={totalPages}
               pageNumberBySongId={pageNumberBySongId}
-              busyKey={busyKey}
+              busyKey={null}
               onTogglePageBreak={handleToggleSetlistPageBreak}
             />
           ))}
@@ -700,7 +1015,7 @@ export default function MasterDocumentViewer({
                 globalPageNum={firstPageNum + songPageIndex}
                 totalPages={totalPages}
                 mode={mode}
-                busyKey={busyKey}
+                busyKey={null}
                 onTogglePageBreak={handleToggleLyricPageBreak}
                 onUpdateSection={handleUpdateSection}
               />
@@ -708,6 +1023,59 @@ export default function MasterDocumentViewer({
           })}
         </main>
       </div>
+
+      {showPinModal ? (
+        <div
+          className="pin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pin-modal-title"
+        >
+          <form
+            className="pin-modal"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSubmit(pinDraft.trim());
+            }}
+          >
+            <h3 id="pin-modal-title" className="pin-modal-title">
+              Band Passcode
+            </h3>
+            <p className="pin-modal-desc">
+              Enter the passcode once to submit your changes.
+            </p>
+            <input
+              type="password"
+              className="pin-modal-input"
+              value={pinDraft}
+              onChange={(e) => setPinDraft(e.target.value)}
+              placeholder="Passcode"
+              autoFocus
+            />
+            {pinError ? <p className="pin-modal-error">{pinError}</p> : null}
+            <div className="pin-modal-actions">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setShowPinModal(false);
+                  setPinError(null);
+                  showStatus('Draft saved — submit cancelled', 'neutral');
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={!pinDraft.trim() || isSubmitting}
+              >
+                {isSubmitting ? 'Submitting…' : 'Submit'}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
 
       {/* Offscreen A4 container for exact pixel overflow measurement */}
       <div

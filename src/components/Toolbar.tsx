@@ -8,7 +8,17 @@ interface ToolbarProps {
   pageCount: number;
   mode: DocumentMode;
   isDark: boolean;
+  hasUnsavedChanges: boolean;
+  hasPendingSubmit: boolean;
+  isSaving: boolean;
+  isSubmitting: boolean;
+  draftRestored: boolean;
+  statusMessage: string | null;
+  statusTone: 'neutral' | 'ok' | 'error';
   onModeChange: (mode: DocumentMode) => void;
+  onSave: () => void;
+  onSubmit: () => void;
+  onDiscardDraft: () => void;
   onAdjustFont: (delta: number) => void;
   onToggleTheme: () => void;
 }
@@ -19,7 +29,17 @@ export default function Toolbar({
   pageCount,
   mode,
   isDark,
+  hasUnsavedChanges,
+  hasPendingSubmit,
+  isSaving,
+  isSubmitting,
+  draftRestored,
+  statusMessage,
+  statusTone,
   onModeChange,
+  onSave,
+  onSubmit,
+  onDiscardDraft,
   onAdjustFont,
   onToggleTheme,
 }: ToolbarProps) {
@@ -34,6 +54,7 @@ export default function Toolbar({
           {pageCount} {pageCount === 1 ? 'A4 Page' : 'A4 Pages'}
         </span>
       </div>
+
       <div className="toolbar-actions">
         <div className="mode-switch" role="group" aria-label="Document mode">
           <button
@@ -53,6 +74,27 @@ export default function Toolbar({
             Chords
           </button>
         </div>
+
+        <button
+          className={`btn btn-save${hasUnsavedChanges ? ' dirty' : ''}`}
+          type="button"
+          disabled={!hasUnsavedChanges || isSaving || isSubmitting}
+          onClick={onSave}
+          title="Save changes locally as a draft"
+        >
+          {isSaving ? 'Saving…' : 'Save'}
+        </button>
+
+        <button
+          className={`btn btn-submit${hasPendingSubmit ? ' pending' : ''}`}
+          type="button"
+          disabled={!hasPendingSubmit || isSubmitting}
+          onClick={onSubmit}
+          title="Submit changes to save permanently"
+        >
+          {isSubmitting ? 'Submitting…' : 'Submit'}
+        </button>
+
         <a className="btn" href="#set-list">
           Set List
         </a>
@@ -73,7 +115,7 @@ export default function Toolbar({
           A+
         </button>
         <button className="btn" type="button" onClick={onToggleTheme}>
-          {isDark ? 'Light Mode' : 'Stage Dark'}
+          {isDark ? 'Light' : 'Dark'}
         </button>
         <button
           className="btn btn-primary"
@@ -83,6 +125,27 @@ export default function Toolbar({
           Print / PDF
         </button>
       </div>
+
+      {statusMessage || draftRestored ? (
+        <div className="toolbar-status-row">
+          {statusMessage ? (
+            <span className={`toolbar-status status-${statusTone}`}>
+              {statusMessage}
+            </span>
+          ) : (
+            <span />
+          )}
+          {draftRestored ? (
+            <button
+              type="button"
+              className="btn-discard"
+              onClick={onDiscardDraft}
+            >
+              Discard Draft
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </nav>
   );
 }

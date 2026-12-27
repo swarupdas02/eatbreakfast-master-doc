@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isGitHubConfigured, readGitHubJson } from './github-store';
 
 export interface GigInfo {
   band: string;
@@ -99,18 +100,45 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-function readJsonFile<T>(filePath: string): T {
+function readLocalJson<T>(filePath: string): T {
   const raw = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(raw) as T;
 }
 
-function readLyricsFile(songId: string): SongLyrics | null {
+function readLocalLyrics(songId: string): SongLyrics | null {
   try {
-    const filePath = path.join(LYRICS_DIR, `${songId}.json`);
-    return readJsonFile<SongLyrics>(filePath);
+    return readLocalJson<SongLyrics>(path.join(LYRICS_DIR, `${songId}.json`));
   } catch {
     return null;
   }
+}
+
+async function readDataJson<T>(repoRelPath: string, localPath: string): Promise<T> {
+  if (isGitHubConfigured()) {
+    try {
+      const remote = await readGitHubJson<T>(repoRelPath);
+      if (remote !== null) {
+        return remote;
+      }
+    } catch (err) {
+      console.error(`Falling back to local ${repoRelPath}:`, err);
+    }
+  }
+  return readLocalJson<T>(localPath);
+}
+
+async function readLyricsFile(songId: string): Promise<SongLyrics | null> {
+  if (isGitHubConfigured()) {
+    try {
+      const remote = await readGitHubJson<SongLyrics>(`data/lyrics/${songId}.json`);
+      if (remote !== null) {
+        return remote;
+      }
+    } catch (err) {
+      console.error(`Falling back to local lyrics for ${songId}:`, err);
+    }
+  }
+  return readLocalLyrics(songId);
 }
 
 function hasLyrics(lyrics: SongLyrics | null): boolean {
@@ -124,67 +152,72 @@ function hasLyrics(lyrics: SongLyrics | null): boolean {
   );
 }
 
-export function loadGigInfo(): GigInfo {
-  return readJsonFile<GigInfo>(path.join(DATA_DIR, 'gig.json'));
+export async function loadGigInfo(): Promise<GigInfo> {
+  return readDataJson<GigInfo>('data/gig.json', path.join(DATA_DIR, 'gig.json'));
 }
 
-export function loadMasterDocument(): MasterDocument {
-  const gig = loadGigInfo();
-  const setlist = readJsonFile<SetlistData>(path.join(DATA_DIR, 'setlist.json'));
-  const items = Array.isArray(setlist.items) ? setlist.items : [];
+export async function loadMasterDocument(): Promise<MasterDocument> {
+  const [gig, setlist] = await Promise.all([
+    loadGigInfo(),
+    readDataJson<SetlistData>('data/setlist.json', path.join(DATA_DIR, 'setlist.json')),
+  ]);
 
-  const songs: ResolvedSong[] = [];
-  const songsById: Record<string, ResolvedSong> = {};
+  const items = Array.isArray(setlist.items) ? setlist.items : [];
+  const songRefs: Array<{ actName: string; songRef: SetlistSongRef }> = [];
   let actCount = 0;
   let breakCount = 0;
-  let songCounter = 0;
 
   for (const item of items) {
-    if (item.type === 'page-break') {
-      continue;
-    }
-
+    if (item.type === 'page-break') continue;
     if (item.type === 'break') {
       breakCount += 1;
       continue;
     }
-
     if (item.type === 'act') {
       actCount += 1;
       const actSongs = Array.isArray(item.songs) ? item.songs : [];
-
       for (const songRef of actSongs) {
-        songCounter += 1;
-        const lyricData = readLyricsFile(songRef.id);
-        const ready = hasLyrics(lyricData);
-
-        const bpmSource = songRef.bpm ?? lyricData?.bpm ?? '';
-        const bpm = bpmSource === null || bpmSource === undefined ? '' : String(bpmSource);
-
-        const notes = [songRef.notes, lyricData?.notes]
-          .map((n) => (n ?? '').trim())
-          .filter(Boolean)
-          .join(' — ');
-
-        const resolved: ResolvedSong = {
-          num: pad2(songCounter),
-          id: songRef.id,
-          actName: item.name || 'Set',
-          title: songRef.title || lyricData?.title || songRef.id,
-          key: (songRef.key || lyricData?.key || '').trim(),
-          bpm: bpm.trim(),
-          tuning: (songRef.tuning || lyricData?.tuning || '').trim(),
-          columns: lyricData?.columns === 2 ? 2 : 1,
-          notes,
-          sections: Array.isArray(lyricData?.sections) ? lyricData.sections : [],
-          ready,
-        };
-
-        songs.push(resolved);
-        songsById[resolved.id] = resolved;
+        songRefs.push({ actName: item.name || 'Set', songRef });
       }
     }
   }
+
+  const loadedLyrics = await Promise.all(
+    songRefs.map(({ songRef }) => readLyricsFile(songRef.id))
+  );
+
+  const songs: ResolvedSong[] = [];
+  const songsById: Record<string, ResolvedSong> = {};
+
+  songRefs.forEach(({ actName, songRef }, idx) => {
+    const lyricData = loadedLyrics[idx];
+    const ready = hasLyrics(lyricData);
+
+    const bpmSource = songRef.bpm ?? lyricData?.bpm ?? '';
+    const bpm = bpmSource === null || bpmSource === undefined ? '' : String(bpmSource);
+
+    const notes = [songRef.notes, lyricData?.notes]
+      .map((n) => (n ?? '').trim())
+      .filter(Boolean)
+      .join(' — ');
+
+    const resolved: ResolvedSong = {
+      num: pad2(idx + 1),
+      id: songRef.id,
+      actName,
+      title: songRef.title || lyricData?.title || songRef.id,
+      key: (songRef.key || lyricData?.key || '').trim(),
+      bpm: bpm.trim(),
+      tuning: (songRef.tuning || lyricData?.tuning || '').trim(),
+      columns: lyricData?.columns === 2 ? 2 : 1,
+      notes,
+      sections: Array.isArray(lyricData?.sections) ? lyricData.sections : [],
+      ready,
+    };
+
+    songs.push(resolved);
+    songsById[resolved.id] = resolved;
+  });
 
   const readyCount = songs.filter((song) => song.ready).length;
 
