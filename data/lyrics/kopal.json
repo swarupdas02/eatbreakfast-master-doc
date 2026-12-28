@@ -9,19 +9,137 @@
   "sections": [
     {
       "lines": [
+        "",
         "Dishaharate Boshe Chilo She kake dosharok koray",
         "shokal",
         "Mukhoshero bhoy manushero joy sheshe dosharok kora jay",
         "kopal"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A-G (x2)",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          }
+        ],
+        "2": [
+          {
+            "text": "G",
+            "pos": 0.84
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          }
+        ],
+        "4": [
+          {
+            "text": "G",
+            "pos": 0.49
+          }
+        ]
+      }
     },
     {
       "lines": [
+        "",
         "Oshesh Dukhyo aami kopale niye koto cholechi",
         "Porashona Bhalobasha Ei shob niye koto tolechi",
         "Boi khata bhule akhon ja",
         "Haath amar dhore ebar"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G-A (x2)",
+            "pos": 0
+          },
+          {
+            "text": "DRUMS SOLO",
+            "pos": 4.67
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 15.85
+          },
+          {
+            "text": "F#",
+            "pos": 20.5
+          },
+          {
+            "text": "G",
+            "pos": 23.41
+          }
+        ],
+        "2": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 16.48
+          },
+          {
+            "text": "F#",
+            "pos": 20.46
+          },
+          {
+            "text": "G",
+            "pos": 23.36
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 4.11
+          },
+          {
+            "text": "F#",
+            "pos": 9.47
+          },
+          {
+            "text": "G",
+            "pos": 12.07
+          }
+        ],
+        "4": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 4.78
+          },
+          {
+            "text": "F#",
+            "pos": 8
+          },
+          {
+            "text": "G",
+            "pos": 11.8
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -29,7 +147,73 @@
         "aajker shokal Ooo",
         "Ei je amar tor haath ta thamay",
         "amar ei kopal x2"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 5.81
+          },
+          {
+            "text": "G",
+            "pos": 8.05
+          },
+          {
+            "text": "Em",
+            "pos": 10.87
+          }
+        ],
+        "1": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.09
+          },
+          {
+            "text": "G",
+            "pos": 5.41
+          },
+          {
+            "text": "Em",
+            "pos": 7.61
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 2.24
+          },
+          {
+            "text": "G",
+            "pos": 5.86
+          },
+          {
+            "text": "Em",
+            "pos": 9.93
+          }
+        ],
+        "3": [
+          {
+            "text": "Bm",
+            "pos": 0
+          },
+          {
+            "text": "E",
+            "pos": 4.2
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -37,7 +221,73 @@
         "Porashona bhalobasha, aro ityadi...",
         "Boi khata bhule akhon ja",
         "Haath amar dhore ebar"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 17.15
+          },
+          {
+            "text": "F#",
+            "pos": 20.95
+          },
+          {
+            "text": "G",
+            "pos": 24
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 13.04
+          }
+        ],
+        "2": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 4.2
+          },
+          {
+            "text": "F#",
+            "pos": 9.34
+          },
+          {
+            "text": "G",
+            "pos": 12.34
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 5.05
+          },
+          {
+            "text": "F#",
+            "pos": 8.85
+          },
+          {
+            "text": "G",
+            "pos": 11.53
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -45,15 +295,181 @@
         "aajker shokal Ooo",
         "Ei je amar tor haath ta thamay",
         "amar ei kopal x2"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 5.94
+          },
+          {
+            "text": "G",
+            "pos": 8.09
+          },
+          {
+            "text": "Em",
+            "pos": 12.07
+          }
+        ],
+        "1": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.8
+          },
+          {
+            "text": "G",
+            "pos": 5.81
+          },
+          {
+            "text": "Em",
+            "pos": 8.67
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 2.28
+          },
+          {
+            "text": "G",
+            "pos": 5.72
+          },
+          {
+            "text": "Em",
+            "pos": 9.97
+          }
+        ],
+        "3": [
+          {
+            "text": "Bm",
+            "pos": 0
+          },
+          {
+            "text": "E",
+            "pos": 4.11
+          }
+        ]
+      }
     },
     {
       "lines": [
+        "",
+        "",
         "Prem she je kothay, mon ta haray",
         "aajker shokal Ooo",
         "Ei je amar tor haath ta thamay",
         "amar ei kopal x2"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A-G (x2)",
+            "pos": 0.5
+          },
+          {
+            "text": "GUITAR SOLO 1-  A-G (x4)",
+            "pos": 4.66
+          },
+          {
+            "text": "LICK",
+            "pos": 15.91
+          }
+        ],
+        "1": [
+          {
+            "text": "GUITAR SOLO 2-",
+            "pos": 0
+          },
+          {
+            "text": "A5    G5    F#5    F5    G5    A5    C5    D5    E5    F5    G5",
+            "pos": 7.73
+          },
+          {
+            "text": "G5",
+            "pos": 22.87
+          },
+          {
+            "text": "PIANO PART",
+            "pos": 25.07
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 5.5
+          },
+          {
+            "text": "G",
+            "pos": 7.6
+          },
+          {
+            "text": "Em",
+            "pos": 11.4
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.8
+          },
+          {
+            "text": "G",
+            "pos": 5.68
+          },
+          {
+            "text": "Em",
+            "pos": 7.61
+          }
+        ],
+        "4": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 2.91
+          },
+          {
+            "text": "G",
+            "pos": 5.77
+          },
+          {
+            "text": "Em",
+            "pos": 10.06
+          }
+        ],
+        "5": [
+          {
+            "text": "Bm",
+            "pos": 0
+          },
+          {
+            "text": "E",
+            "pos": 3.8
+          }
+        ]
+      }
     }
   ]
 }

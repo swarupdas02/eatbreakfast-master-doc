@@ -13,7 +13,49 @@
         "Is live inside your fantasy",
         "What I see is through",
         "Everything I can't believe"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 5.45
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 7.46
+          }
+        ],
+        "2": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 5.63
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 5.72
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -21,7 +63,49 @@
         "So why am I just standing out here with",
         "Flowers and the rest above (are they lavenders?)",
         "Waiting for my chance to be a \"someone with\""
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F",
+            "pos": 1.38
+          },
+          {
+            "text": "G",
+            "pos": 11.34
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 1.12
+          },
+          {
+            "text": "G",
+            "pos": 10.45
+          }
+        ],
+        "2": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 8.44
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 9.87
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -29,7 +113,97 @@
         "Making up my mind",
         "Waiting for the blah",
         "Castles and the kind"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 1.39
+          },
+          {
+            "text": "Em",
+            "pos": 2.74
+          }
+        ],
+        "1": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 2.95
+          },
+          {
+            "text": "Em",
+            "pos": 5.77
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3
+          },
+          {
+            "text": "Em",
+            "pos": 6.13
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.62
+          },
+          {
+            "text": "Em",
+            "pos": 6.35
+          },
+          {
+            "text": "for aahs-",
+            "pos": 10.15
+          },
+          {
+            "text": "C",
+            "pos": 14.22
+          },
+          {
+            "text": "D",
+            "pos": 16.1
+          },
+          {
+            "text": "Em",
+            "pos": 17.98
+          },
+          {
+            "text": "C",
+            "pos": 20.43
+          },
+          {
+            "text": "D",
+            "pos": 22.31
+          },
+          {
+            "text": "E",
+            "pos": 24.18
+          },
+          {
+            "text": "E-F-E",
+            "pos": 26.5
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -37,7 +211,49 @@
         "Is be inside my make believe",
         "What I am is through",
         "Being just your fantasy"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 4.92
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 0.36
+          },
+          {
+            "text": "G",
+            "pos": 6.08
+          }
+        ],
+        "2": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 5.27
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 6.57
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -45,7 +261,49 @@
         "And you and me just standing out here with",
         "Hatred and the rest below",
         "Waiting for a chance to be a \"someone with\""
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 8.84
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 12.15
+          }
+        ],
+        "2": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 7.77
+          }
+        ],
+        "3": [
+          {
+            "text": "F",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 9.47
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -53,21 +311,127 @@
         "Making up my mind",
         "Waiting for the blah",
         "Castles and the kind"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 1.48
+          },
+          {
+            "text": "Em",
+            "pos": 2.82
+          }
+        ],
+        "1": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.13
+          },
+          {
+            "text": "Em",
+            "pos": 6.22
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.18
+          },
+          {
+            "text": "Em",
+            "pos": 6.27
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 3.09
+          },
+          {
+            "text": "Em",
+            "pos": 6.22
+          }
+        ]
+      }
     },
     {
       "lines": [
         "Even chances",
         "Let my glances",
         "Worry free, let me be"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "E",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 3.3
+          }
+        ],
+        "2": [
+          {
+            "text": "G",
+            "pos": 2.81
+          },
+          {
+            "text": "A",
+            "pos": 7.59
+          }
+        ]
+      }
     },
     {
       "lines": [
         "There's a story",
         "Over for me",
         "But you're new, blooming blue"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "E",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "F",
+            "pos": 2.23
+          }
+        ],
+        "2": [
+          {
+            "text": "G",
+            "pos": 4.33
+          },
+          {
+            "text": "A",
+            "pos": 10.59
+          }
+        ]
+      }
     }
   ]
 }
