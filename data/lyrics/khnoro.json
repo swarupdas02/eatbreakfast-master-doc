@@ -9,6 +9,8 @@
   "sections": [
     {
       "lines": [
+        "",
+        "",
         "Veshe Jacchi ebong",
         "bhije jachhi abar",
         "Ek apurbo ashombhobe...",
@@ -16,7 +18,173 @@
         "bolo tumi ki amar",
         "Shono tumi ki amar hobe?",
         "aajo tumi ki amar"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "INTRO:",
+            "pos": 0
+          },
+          {
+            "text": "B",
+            "pos": 3.8
+          },
+          {
+            "text": "F#/A#",
+            "pos": 5.55
+          },
+          {
+            "text": "E/G#",
+            "pos": 8.5
+          },
+          {
+            "text": "(x4)",
+            "pos": 11.27
+          }
+        ],
+        "1": [
+          {
+            "text": "G#m-F#(x2)",
+            "pos": 0
+          },
+          {
+            "text": "B-A#(x2)",
+            "pos": 4.97
+          },
+          {
+            "text": "G#",
+            "pos": 8.81
+          },
+          {
+            "text": "C#m",
+            "pos": 10.34
+          },
+          {
+            "text": "A#dim7",
+            "pos": 12.48
+          },
+          {
+            "text": "B",
+            "pos": 15.96
+          }
+        ],
+        "2": [
+          {
+            "text": "G#m",
+            "pos": 2.63
+          }
+        ],
+        "3": [
+          {
+            "text": "E",
+            "pos": 2.14
+          }
+        ],
+        "4": [
+          {
+            "text": "G#m",
+            "pos": 1.38
+          },
+          {
+            "text": "F#",
+            "pos": 8.08
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.92
+          }
+        ],
+        "7": [
+          {
+            "text": "F#",
+            "pos": 2.72
+          }
+        ],
+        "8": [
+          {
+            "text": "E",
+            "pos": 2.01
+          }
+        ]
+      }
+    },
+    {
+      "lines": [
+        "Tire esho sahoshini",
+        "othoba dube jao",
+        "E abeger mohoutshobe...",
+        "Shono tumi ki amar hobe?",
+        "bolo tumi ki amar",
+        "Shono tumi ki amar hobe?",
+        "aajo tumi ki amar",
+        ""
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G#m",
+            "pos": 1.87
+          }
+        ],
+        "1": [
+          {
+            "text": "E",
+            "pos": 0.49
+          }
+        ],
+        "2": [
+          {
+            "text": "G#m",
+            "pos": 0.89
+          },
+          {
+            "text": "F#",
+            "pos": 7.86
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 2.01
+          }
+        ],
+        "5": [
+          {
+            "text": "F#",
+            "pos": 2.81
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.92
+          }
+        ],
+        "7": [
+          {
+            "text": "INTERLUDE:",
+            "pos": 0
+          },
+          {
+            "text": "B",
+            "pos": 6.03
+          },
+          {
+            "text": "F#/A#",
+            "pos": 7.73
+          },
+          {
+            "text": "E/G#",
+            "pos": 10.59
+          },
+          {
+            "text": "(x2)",
+            "pos": 13.18
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -27,18 +195,49 @@
         "bolo tumi ki amar",
         "Shono tumi ki amar hobe?",
         "aajo tumi ki amar"
-      ]
-    },
-    {
-      "lines": [
-        "Tire esho sahoshini",
-        "othoba dube jao",
-        "E abeger mohoutshobe...",
-        "Shono tumi ki amar hobe?",
-        "bolo tumi ki amar",
-        "Shono tumi ki amar hobe?",
-        "aajo tumi ki amar"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G#m",
+            "pos": 1.79
+          }
+        ],
+        "1": [
+          {
+            "text": "E",
+            "pos": 0.49
+          }
+        ],
+        "2": [
+          {
+            "text": "G#m",
+            "pos": 1.03
+          },
+          {
+            "text": "F#",
+            "pos": 7.87
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 2.05
+          }
+        ],
+        "5": [
+          {
+            "text": "F#",
+            "pos": 2.77
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.92
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -50,7 +249,57 @@
         "Kolponar nijossho nodi..",
         "Andhokar somudre mishe..",
         "Janato fera ta ashombhob.."
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G#m",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "F#",
+            "pos": 5.18
+          }
+        ],
+        "2": [
+          {
+            "text": "E",
+            "pos": 7.54
+          }
+        ],
+        "3": [
+          {
+            "text": "D#",
+            "pos": 1.12
+          }
+        ],
+        "4": [
+          {
+            "text": "G#m",
+            "pos": 1.34
+          }
+        ],
+        "5": [
+          {
+            "text": "E",
+            "pos": 7.99
+          }
+        ],
+        "6": [
+          {
+            "text": "F#",
+            "pos": 8.66
+          }
+        ],
+        "7": [
+          {
+            "text": "D#",
+            "pos": 1.16
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -65,7 +314,73 @@
         "bolo tumi ki amar",
         "Shono tumi ki amar hobe?",
         "aajo tumi ki ama-ah ha ha haar"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G#m",
+            "pos": 2.72
+          }
+        ],
+        "1": [
+          {
+            "text": "E",
+            "pos": 1.43
+          }
+        ],
+        "2": [
+          {
+            "text": "C#m",
+            "pos": 0.71
+          },
+          {
+            "text": "F#",
+            "pos": 9.02
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 2.05
+          }
+        ],
+        "5": [
+          {
+            "text": "F#",
+            "pos": 2.72
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.88
+          }
+        ],
+        "7": [
+          {
+            "text": "F#",
+            "pos": 2.86
+          }
+        ],
+        "8": [
+          {
+            "text": "E",
+            "pos": 2.1
+          }
+        ],
+        "9": [
+          {
+            "text": "F#",
+            "pos": 2.81
+          }
+        ],
+        "10": [
+          {
+            "text": "D#",
+            "pos": 5.27
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -77,7 +392,85 @@
         "opo mrittur icche je",
         "Tor nisthur drishtite",
         "kokhono ki aashash pabona"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "E",
+            "pos": 0
+          },
+          {
+            "text": "F#",
+            "pos": 5.85
+          }
+        ],
+        "1": [
+          {
+            "text": "B",
+            "pos": 0.98
+          },
+          {
+            "text": "G#m",
+            "pos": 5.54
+          }
+        ],
+        "2": [
+          {
+            "text": "E",
+            "pos": 0
+          },
+          {
+            "text": "F#",
+            "pos": 4.51
+          }
+        ],
+        "3": [
+          {
+            "text": "B",
+            "pos": 5.4
+          },
+          {
+            "text": "F#",
+            "pos": 9.74
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 0
+          },
+          {
+            "text": "F#",
+            "pos": 6.66
+          }
+        ],
+        "5": [
+          {
+            "text": "B",
+            "pos": 1.52
+          },
+          {
+            "text": "G#m",
+            "pos": 6.44
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.65
+          },
+          {
+            "text": "F#",
+            "pos": 6.61
+          }
+        ],
+        "7": [
+          {
+            "text": "D#",
+            "pos": 4.78
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -89,7 +482,85 @@
         "opo mrittur icche je",
         "Tor nisthur drishtite",
         "kokhono ki aashash pabona"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "E",
+            "pos": 1.38
+          },
+          {
+            "text": "F#",
+            "pos": 6.34
+          }
+        ],
+        "1": [
+          {
+            "text": "B",
+            "pos": 0
+          },
+          {
+            "text": "G#m",
+            "pos": 5.72
+          }
+        ],
+        "2": [
+          {
+            "text": "E",
+            "pos": 0.62
+          },
+          {
+            "text": "F#",
+            "pos": 5.01
+          }
+        ],
+        "3": [
+          {
+            "text": "B",
+            "pos": 5.36
+          },
+          {
+            "text": "F#",
+            "pos": 9.52
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 1.34
+          },
+          {
+            "text": "F#",
+            "pos": 6.61
+          }
+        ],
+        "5": [
+          {
+            "text": "B",
+            "pos": 1.43
+          },
+          {
+            "text": "G#m",
+            "pos": 6.26
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 1.29
+          },
+          {
+            "text": "F#",
+            "pos": 6.7
+          }
+        ],
+        "7": [
+          {
+            "text": "D#",
+            "pos": 4.51
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -101,7 +572,89 @@
         "tui onto-pirate",
         "Preme ar protyakkhane",
         "Aajo tor anu...sandhan"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "E",
+            "pos": 1.03
+          },
+          {
+            "text": "F#",
+            "pos": 7.33
+          }
+        ],
+        "1": [
+          {
+            "text": "B",
+            "pos": 0.94
+          },
+          {
+            "text": "G#m",
+            "pos": 5.95
+          }
+        ],
+        "2": [
+          {
+            "text": "E",
+            "pos": 0.85
+          },
+          {
+            "text": "F#",
+            "pos": 5.86
+          }
+        ],
+        "3": [
+          {
+            "text": "B",
+            "pos": 3.75
+          }
+        ],
+        "4": [
+          {
+            "text": "E",
+            "pos": 2.59
+          },
+          {
+            "text": "F#",
+            "pos": 7.06
+          }
+        ],
+        "5": [
+          {
+            "text": "B",
+            "pos": 1.43
+          },
+          {
+            "text": "G#m",
+            "pos": 4.43
+          },
+          {
+            "text": "F#",
+            "pos": 7.02
+          }
+        ],
+        "6": [
+          {
+            "text": "E",
+            "pos": 0.89
+          },
+          {
+            "text": "F#",
+            "pos": 7.82
+          }
+        ],
+        "7": [
+          {
+            "text": "D#",
+            "pos": 6.61
+          },
+          {
+            "text": "(n.c.)",
+            "pos": 0
+          }
+        ]
+      }
     }
   ]
 }
