@@ -13,13 +13,129 @@
         "Who we are and what are we",
         "Watch the moon on an endless loop",
         "solving out this mystery"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 4.56
+          },
+          {
+            "text": "B",
+            "pos": 9.39
+          },
+          {
+            "text": "D",
+            "pos": 15.29
+          },
+          {
+            "text": "E",
+            "pos": 17.7
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 3.22
+          },
+          {
+            "text": "Bm7",
+            "pos": 10.1
+          },
+          {
+            "text": "D",
+            "pos": 15.24
+          },
+          {
+            "text": "E",
+            "pos": 17.7
+          }
+        ],
+        "2": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 4.16
+          },
+          {
+            "text": "B",
+            "pos": 9.25
+          },
+          {
+            "text": "D",
+            "pos": 15.24
+          },
+          {
+            "text": "E",
+            "pos": 17.74
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 2.86
+          },
+          {
+            "text": "Bm7",
+            "pos": 8.31
+          },
+          {
+            "text": "D",
+            "pos": 15.24
+          },
+          {
+            "text": "E",
+            "pos": 17.7
+          }
+        ]
+      }
     },
     {
       "lines": [
         "If I said Yes you wouldn't think about it twice",
         "Fell in love and now I gotta pay the price"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "Bm7",
+            "pos": 10.59
+          }
+        ],
+        "1": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 9.02
+          },
+          {
+            "text": "E",
+            "pos": 14.43
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -31,7 +147,69 @@
         "and I'll be alone",
         "I'll come back tomorrow",
         "to take you back, to take you back home"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 6.12
+          }
+        ],
+        "1": [
+          {
+            "text": "C#m",
+            "pos": 1.7
+          }
+        ],
+        "2": [
+          {
+            "text": "Bm7",
+            "pos": 1.34
+          }
+        ],
+        "3": [
+          {
+            "text": "D",
+            "pos": 1.74
+          },
+          {
+            "text": "E",
+            "pos": 7.59
+          }
+        ],
+        "4": [
+          {
+            "text": "A",
+            "pos": 6.03
+          }
+        ],
+        "5": [
+          {
+            "text": "C#m",
+            "pos": 1.61
+          }
+        ],
+        "6": [
+          {
+            "text": "Bm7",
+            "pos": 1.43
+          }
+        ],
+        "7": [
+          {
+            "text": "D",
+            "pos": 2.95
+          },
+          {
+            "text": "Dm",
+            "pos": 9.6
+          },
+          {
+            "text": "A",
+            "pos": 14.02
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -39,13 +217,129 @@
         "What a time to move away",
         "Spend some days with naught to talk about",
         "All about this song today"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 4.74
+          },
+          {
+            "text": "B",
+            "pos": 10.77
+          },
+          {
+            "text": "D",
+            "pos": 15.78
+          },
+          {
+            "text": "E",
+            "pos": 18.37
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 3.09
+          },
+          {
+            "text": "Bm",
+            "pos": 8.68
+          },
+          {
+            "text": "D",
+            "pos": 12.48
+          },
+          {
+            "text": "E",
+            "pos": 15.21
+          }
+        ],
+        "2": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 4.96
+          },
+          {
+            "text": "B",
+            "pos": 9.3
+          },
+          {
+            "text": "D",
+            "pos": 17.7
+          },
+          {
+            "text": "E",
+            "pos": 20.07
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 5.41
+          },
+          {
+            "text": "Bm",
+            "pos": 8.76
+          },
+          {
+            "text": "D",
+            "pos": 12.24
+          },
+          {
+            "text": "E",
+            "pos": 14.44
+          }
+        ]
+      }
     },
     {
       "lines": [
         "If I don't think on all the love that we've been through",
         "Sure I'd miss on all that made me fall for you"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "Bm7",
+            "pos": 9.92
+          }
+        ],
+        "1": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 9.56
+          },
+          {
+            "text": "E",
+            "pos": 16.57
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -57,7 +351,69 @@
         "and I'll be alone",
         "I'll come back tomorrow",
         "to take you back, to take you back home"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 6.03
+          }
+        ],
+        "1": [
+          {
+            "text": "C#m",
+            "pos": 0
+          }
+        ],
+        "2": [
+          {
+            "text": "Bm",
+            "pos": 0
+          }
+        ],
+        "3": [
+          {
+            "text": "D",
+            "pos": 0.71
+          },
+          {
+            "text": "E",
+            "pos": 6.97
+          }
+        ],
+        "4": [
+          {
+            "text": "A",
+            "pos": 5.94
+          }
+        ],
+        "5": [
+          {
+            "text": "C#m",
+            "pos": 1.7
+          }
+        ],
+        "6": [
+          {
+            "text": "Bm",
+            "pos": 1.52
+          }
+        ],
+        "7": [
+          {
+            "text": "D",
+            "pos": 1.16
+          },
+          {
+            "text": "Dm",
+            "pos": 8.22
+          },
+          {
+            "text": "A",
+            "pos": 13.94
+          }
+        ]
+      }
     }
   ]
 }
