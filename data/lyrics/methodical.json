@@ -33,19 +33,109 @@
         "remember that",
         "every broken story turns around",
         "every broken heart will hear this sound"
-      ]
+      ],
+      "chords": {
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "DM7",
+            "pos": 2.59
+          },
+          {
+            "text": "F#m7",
+            "pos": 5.37
+          },
+          {
+            "text": "C#7",
+            "pos": 7.96
+          },
+          {
+            "text": "A",
+            "pos": 13.1
+          }
+        ],
+        "2": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "DM7",
+            "pos": 2.46
+          },
+          {
+            "text": "F#m7",
+            "pos": 5.37
+          },
+          {
+            "text": "C#7",
+            "pos": 9.17
+          },
+          {
+            "text": "A",
+            "pos": 15.92
+          }
+        ]
+      }
     },
     {
       "lines": [
         "every broken heart"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "C#m",
+            "pos": 2.59
+          },
+          {
+            "text": "Bm7",
+            "pos": 5.5
+          },
+          {
+            "text": "E",
+            "pos": 8.86
+          }
+        ]
+      }
     },
     {
       "lines": [
         "Wide steps and",
         "pretend eyes",
         "wading the masses"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "DM7",
+            "pos": 0
+          }
+        ],
+        "2": [
+          {
+            "text": "F#m7",
+            "pos": 0
+          },
+          {
+            "text": "E",
+            "pos": 5.54
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -54,32 +144,216 @@
         "tv, fake friends and a stolen shirt",
         "I've waited for more auburn ends to our day",
         "but now it's just skies that are overwhelmingly gray"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0
+          }
+        ],
+        "1": [
+          {
+            "text": "DM7",
+            "pos": 0
+          }
+        ],
+        "2": [
+          {
+            "text": "F#m7",
+            "pos": 0
+          },
+          {
+            "text": "E",
+            "pos": 8.49
+          }
+        ],
+        "3": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "DM7",
+            "pos": 11.21
+          }
+        ],
+        "4": [
+          {
+            "text": "F#m7",
+            "pos": 1.65
+          },
+          {
+            "text": "E",
+            "pos": 13.98
+          }
+        ]
+      }
     },
     {
       "lines": [
         "I named you after the most beautiful month",
         "and now, it calls to no one"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 0.58
+          },
+          {
+            "text": "DM7",
+            "pos": 11.17
+          }
+        ],
+        "1": [
+          {
+            "text": "F#m7",
+            "pos": 1.47
+          },
+          {
+            "text": "E",
+            "pos": 8.76
+          }
+        ]
+      }
     },
     {
       "lines": [
         "not everything that takes away your sanity is loud and awry",
         "and just because the path we took debilitates down your story"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "A",
+            "pos": 1.65
+          },
+          {
+            "text": "DM7",
+            "pos": 18
+          },
+          {
+            "text": "F#m7",
+            "pos": 21.89
+          },
+          {
+            "text": "E",
+            "pos": 25.52
+          }
+        ],
+        "1": [
+          {
+            "text": "A",
+            "pos": 1.56
+          },
+          {
+            "text": "DM7",
+            "pos": 18.08
+          },
+          {
+            "text": "F#m7",
+            "pos": 22.6
+          },
+          {
+            "text": "E",
+            "pos": 26.37
+          }
+        ]
+      }
     },
     {
       "lines": [
         "remember that",
         "every broken story turns around",
         "every broken heart will hear this sound"
-      ]
+      ],
+      "chords": {
+        "1": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "DM7",
+            "pos": 2.46
+          },
+          {
+            "text": "F#m7",
+            "pos": 5.14
+          },
+          {
+            "text": "C#7",
+            "pos": 7.87
+          },
+          {
+            "text": "A",
+            "pos": 13.05
+          }
+        ],
+        "2": [
+          {
+            "text": "A",
+            "pos": 0
+          },
+          {
+            "text": "DM7",
+            "pos": 2.51
+          },
+          {
+            "text": "F#m7",
+            "pos": 5.33
+          },
+          {
+            "text": "C#7",
+            "pos": 9.26
+          },
+          {
+            "text": "A",
+            "pos": 13.33
+          }
+        ]
+      }
     },
     {
       "lines": [
         "every broken heart",
         "every broken heart"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "C#m7",
+            "pos": 2.51
+          },
+          {
+            "text": "Bm7",
+            "pos": 5.59
+          },
+          {
+            "text": "C#7",
+            "pos": 9.39
+          }
+        ],
+        "1": [
+          {
+            "text": "F#m",
+            "pos": 0
+          },
+          {
+            "text": "C#m",
+            "pos": 2.55
+          },
+          {
+            "text": "Bm7",
+            "pos": 5.37
+          }
+        ]
+      }
     }
   ]
 }
