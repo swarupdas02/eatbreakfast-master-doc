@@ -22,7 +22,83 @@
         "you and I and us were one",
         "hoping when this songs runs out",
         "I'll find that face again at the end"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 3.08
+          },
+          {
+            "text": "G",
+            "pos": 6.61
+          },
+          {
+            "text": "A",
+            "pos": 9.03
+          },
+          {
+            "text": "D",
+            "pos": 12.38
+          }
+        ],
+        "1": [
+          {
+            "text": "F#",
+            "pos": 0.62
+          },
+          {
+            "text": "G",
+            "pos": 9.69
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 2.82
+          },
+          {
+            "text": "A",
+            "pos": 5.37
+          },
+          {
+            "text": "D",
+            "pos": 8.94
+          }
+        ],
+        "3": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 7.19
+          }
+        ],
+        "4": [
+          {
+            "text": "G",
+            "pos": 1.34
+          },
+          {
+            "text": "A",
+            "pos": 7.24
+          },
+          {
+            "text": "D",
+            "pos": 11.62
+          },
+          {
+            "text": "(D-G-A x2)",
+            "pos": 18.1
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -30,7 +106,73 @@
         "and yet I find myself in debt",
         "There's no one here who can hear me play the blues",
         "there's a seat here that I've left"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 4.07
+          },
+          {
+            "text": "G",
+            "pos": 10.82
+          },
+          {
+            "text": "D",
+            "pos": 18.15
+          }
+        ],
+        "1": [
+          {
+            "text": "Bm",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 3.71
+          },
+          {
+            "text": "A",
+            "pos": 9.61
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "F#m",
+            "pos": 2.91
+          },
+          {
+            "text": "G",
+            "pos": 11.4
+          },
+          {
+            "text": "D",
+            "pos": 18.37
+          }
+        ],
+        "3": [
+          {
+            "text": "Bm",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 3.26
+          },
+          {
+            "text": "A",
+            "pos": 10.64
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -39,19 +181,135 @@
         "you and I and us were one",
         "hoping when this songs runs out",
         "I'll find that face again at the end"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 3.08
+          },
+          {
+            "text": "G",
+            "pos": 6.35
+          },
+          {
+            "text": "A",
+            "pos": 8.94
+          },
+          {
+            "text": "D",
+            "pos": 12.43
+          }
+        ],
+        "1": [
+          {
+            "text": "F#",
+            "pos": 0.49
+          },
+          {
+            "text": "G",
+            "pos": 9.56
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 2.68
+          },
+          {
+            "text": "A",
+            "pos": 5.14
+          },
+          {
+            "text": "D",
+            "pos": 8.81
+          }
+        ],
+        "3": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 7.01
+          }
+        ],
+        "4": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 6.75
+          },
+          {
+            "text": "D",
+            "pos": 11.67
+          }
+        ]
+      }
     },
     {
       "lines": [
         "Wherever you'll lead me",
         "Wherever you'll find me x4 low"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 6.61
+          },
+          {
+            "text": "A",
+            "pos": 8.27
+          }
+        ],
+        "1": [
+          {
+            "text": "G",
+            "pos": 6.56
+          },
+          {
+            "text": "A",
+            "pos": 8.35
+          }
+        ]
+      }
     },
     {
       "lines": [
         "Wherever you'll lead me",
         "Wherever you'll find me x4 high"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 6.61
+          },
+          {
+            "text": "A",
+            "pos": 8.31
+          }
+        ],
+        "1": [
+          {
+            "text": "G",
+            "pos": 6.61
+          },
+          {
+            "text": "A",
+            "pos": 8.4
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -60,14 +318,114 @@
         "you and I and us were one",
         "hoping when this songs runs out",
         "I'll find that face again at the end"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 3.35
+          },
+          {
+            "text": "G",
+            "pos": 6.47
+          },
+          {
+            "text": "A",
+            "pos": 8.94
+          },
+          {
+            "text": "D",
+            "pos": 12.47
+          }
+        ],
+        "1": [
+          {
+            "text": "F#",
+            "pos": 0.58
+          },
+          {
+            "text": "G",
+            "pos": 9.51
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "G",
+            "pos": 2.68
+          },
+          {
+            "text": "A",
+            "pos": 5.19
+          },
+          {
+            "text": "D",
+            "pos": 8.81
+          }
+        ],
+        "3": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 7.15
+          }
+        ],
+        "4": [
+          {
+            "text": "G",
+            "pos": 1.29
+          },
+          {
+            "text": "A",
+            "pos": 7.1
+          },
+          {
+            "text": "D",
+            "pos": 11.61
+          }
+        ]
+      }
     },
     {
       "lines": [
         "hoping when this songs runs out",
         "I'll find that face again",
         "at the end x2"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "A",
+            "pos": 7.19
+          }
+        ],
+        "1": [
+          {
+            "text": "G",
+            "pos": 1.29
+          },
+          {
+            "text": "A",
+            "pos": 7.01
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 2.28
+          }
+        ]
+      }
     }
   ]
 }
