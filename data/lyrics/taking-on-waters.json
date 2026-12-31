@@ -13,7 +13,49 @@
         "Things that I've realised that every man should know",
         "Maybe if I had known these things I wouldn't be such a mess",
         "Back up all those years ago making me confess"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "GM7",
+            "pos": 1.74
+          },
+          {
+            "text": "CM7",
+            "pos": 19.16
+          }
+        ],
+        "1": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 21.7
+          }
+        ],
+        "2": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 25.01
+          }
+        ],
+        "3": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 19.87
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -21,7 +63,65 @@
         "And I'm taking on waters",
         "To see what you meant to me",
         "Now that you've finally set me free"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "C",
+            "pos": 7.51
+          },
+          {
+            "text": "Csus2/G",
+            "pos": 12.25
+          }
+        ],
+        "1": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "C",
+            "pos": 7.28
+          },
+          {
+            "text": "A7",
+            "pos": 12.15
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 0
+          },
+          {
+            "text": "C/E",
+            "pos": 10.41
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 5.89
+          },
+          {
+            "text": "G/B",
+            "pos": 7.68
+          },
+          {
+            "text": "D/A",
+            "pos": 9.61
+          },
+          {
+            "text": "GM7",
+            "pos": 12.48
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -29,19 +129,137 @@
         "Sometimes I just sit around expecting you to call",
         "Maybe one day I will learn to get through life at one",
         "Maybe find somebody else and maybe have some fun"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 26.21
+          }
+        ],
+        "1": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 20.63
+          }
+        ],
+        "2": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 21.7
+          }
+        ],
+        "3": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 22.01
+          }
+        ]
+      }
     },
     {
       "lines": [
         "And I'm taking on waters",
         "And I'm taking on waters",
         "To see what you meant to me now that you've finally set me free"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "C",
+            "pos": 7.68
+          },
+          {
+            "text": "Csus2",
+            "pos": 11.48
+          }
+        ],
+        "1": [
+          {
+            "text": "D",
+            "pos": 0
+          },
+          {
+            "text": "C",
+            "pos": 7.51
+          },
+          {
+            "text": "A7",
+            "pos": 11.31
+          }
+        ],
+        "2": [
+          {
+            "text": "C",
+            "pos": 1.21
+          },
+          {
+            "text": "C/E",
+            "pos": 9.97
+          },
+          {
+            "text": "C",
+            "pos": 18.1
+          },
+          {
+            "text": "G/B",
+            "pos": 19.49
+          },
+          {
+            "text": "D/A",
+            "pos": 21.41
+          },
+          {
+            "text": "GM7",
+            "pos": 24.36
+          }
+        ]
+      }
     },
     {
       "lines": [
         "Oooo"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "C/E",
+            "pos": 2.77
+          },
+          {
+            "text": "D",
+            "pos": 5.9
+          },
+          {
+            "text": "D/A",
+            "pos": 8.86
+          }
+        ]
+      }
     },
     {
       "lines": [
@@ -49,8 +267,87 @@
         "To see what you meant to me",
         "To see what you meant to me",
         "To see what you meant to me",
-        "To see what you meant to me now that you've finally set me free"
-      ]
+        "To see what you meant to me now that you've finally set me free",
+        ""
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 1.16
+          },
+          {
+            "text": "C/E",
+            "pos": 10.23
+          }
+        ],
+        "1": [
+          {
+            "text": "C",
+            "pos": 1.12
+          },
+          {
+            "text": "C/E",
+            "pos": 10.19
+          }
+        ],
+        "2": [
+          {
+            "text": "C/E",
+            "pos": 10.18
+          },
+          {
+            "text": "C",
+            "pos": 1.08
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 1.07
+          },
+          {
+            "text": "C/E",
+            "pos": 10.18
+          }
+        ],
+        "4": [
+          {
+            "text": "C",
+            "pos": 0.98
+          },
+          {
+            "text": "C/E",
+            "pos": 10.14
+          },
+          {
+            "text": "C",
+            "pos": 18.09
+          },
+          {
+            "text": "G/B",
+            "pos": 19.66
+          },
+          {
+            "text": "D/A",
+            "pos": 21.58
+          },
+          {
+            "text": "GM7",
+            "pos": 24.18
+          }
+        ],
+        "5": [
+          {
+            "text": "GM7",
+            "pos": 0
+          },
+          {
+            "text": "CM7",
+            "pos": 3.8
+          }
+        ]
+      }
     }
   ]
 }
