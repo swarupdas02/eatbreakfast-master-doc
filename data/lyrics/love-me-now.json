@@ -19,14 +19,70 @@
         "to be the one for you",
         "I'll be holding strong",
         "holding on to being true"
-      ]
+      ],
+      "chords": {
+        "5": [
+          {
+            "text": "G",
+            "pos": 0
+          }
+        ],
+        "6": [
+          {
+            "text": "Am",
+            "pos": 0.6
+          },
+          {
+            "text": "D",
+            "pos": 4.4
+          }
+        ],
+        "7": [
+          {
+            "text": "G",
+            "pos": 2.61
+          }
+        ],
+        "8": [
+          {
+            "text": "G7",
+            "pos": 0
+          },
+          {
+            "text": "D7",
+            "pos": 5.58
+          }
+        ]
+      }
     },
     {
       "label": "Pre-Chorus",
       "lines": [
         "Every little shred of life will fade",
         "Time to make the memories to be made"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "Am",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 11.49
+          }
+        ],
+        "1": [
+          {
+            "text": "Am",
+            "pos": 0
+          },
+          {
+            "text": "D",
+            "pos": 13.56
+          }
+        ]
+      }
     },
     {
       "label": "Chorus",
@@ -45,13 +101,131 @@
         "You're the one",
         "I need around",
         "Need around"
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "C",
+            "pos": 3.53
+          }
+        ],
+        "1": [
+          {
+            "text": "G",
+            "pos": 3.75
+          }
+        ],
+        "2": [
+          {
+            "text": "D",
+            "pos": 3.82
+          },
+          {
+            "text": "Em",
+            "pos": 9.8
+          }
+        ],
+        "3": [
+          {
+            "text": "C",
+            "pos": 3.61
+          }
+        ],
+        "4": [
+          {
+            "text": "G",
+            "pos": 2.8
+          }
+        ],
+        "5": [
+          {
+            "text": "D",
+            "pos": 3
+          },
+          {
+            "text": "D7",
+            "pos": 7.19
+          }
+        ],
+        "6": [
+          {
+            "text": "C",
+            "pos": 1.69
+          }
+        ],
+        "7": [
+          {
+            "text": "G",
+            "pos": 1.72
+          }
+        ],
+        "8": [
+          {
+            "text": "D",
+            "pos": 3.63
+          },
+          {
+            "text": "Em",
+            "pos": 10.02
+          }
+        ],
+        "9": [
+          {
+            "text": "C",
+            "pos": 3.85
+          }
+        ],
+        "10": [
+          {
+            "text": "G",
+            "pos": 3.34
+          }
+        ],
+        "11": [
+          {
+            "text": "D",
+            "pos": 4.3
+          }
+        ],
+        "12": [
+          {
+            "text": "C",
+            "pos": 3.51
+          }
+        ],
+        "13": [
+          {
+            "text": "G",
+            "pos": 2.74
+          }
+        ]
+      }
     },
     {
       "label": "Piano Part",
       "lines": [
         ""
-      ]
+      ],
+      "chords": {
+        "0": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "C",
+            "pos": 3.8
+          },
+          {
+            "text": "D",
+            "pos": 7.6
+          },
+          {
+            "text": "(x4)",
+            "pos": 11.4
+          }
+        ]
+      }
     },
     {
       "label": "Verse 2",
@@ -94,7 +268,27 @@
         "You're the one",
         "I need around",
         "Need around"
-      ]
+      ],
+      "chords": {
+        "13": [
+          {
+            "text": "G",
+            "pos": 0
+          },
+          {
+            "text": "Am",
+            "pos": 3.8
+          },
+          {
+            "text": "D",
+            "pos": 7.6
+          },
+          {
+            "text": "(x4)",
+            "pos": 11.4
+          }
+        ]
+      }
     },
     {
       "label": "Acapella Outro",
